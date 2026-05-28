@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "outDir": "./dist",
+
+    "strict": false,
+
+    "esModuleInterop": true,
+
+    "allowSyntheticDefaultImports": true,
+
+    "resolveJsonModule": true,
+
+    "allowJs": true,
+
+    "checkJs": false,
+
+    "skipLibCheck": true
+  },
+
+  "include": ["**/*.ts", "**/*.js"],
+
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

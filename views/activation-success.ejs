@@ -1,0 +1,667 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>
+    Account Activated
+  </title>
+
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  />
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Inter",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        linear-gradient(
+          135deg,
+          #0f172a,
+          #1e293b,
+          #0f766e
+        );
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background Glow */
+
+    body::before {
+      content: "";
+      position: absolute;
+      width: 450px;
+      height: 450px;
+      background:
+        rgba(
+          34,
+          197,
+          94,
+          0.18
+        );
+      border-radius: 50%;
+      top: -120px;
+      left: -120px;
+      filter: blur(80px);
+    }
+
+    body::after {
+      content: "";
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      background:
+        rgba(
+          59,
+          130,
+          246,
+          0.18
+        );
+      border-radius: 50%;
+      bottom: -120px;
+      right: -100px;
+      filter: blur(80px);
+    }
+
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 520px;
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          0.08
+        );
+
+      backdrop-filter:
+        blur(20px);
+
+      border:
+        1px solid
+        rgba(
+          255,
+          255,
+          255,
+          0.12
+        );
+
+      border-radius: 30px;
+      overflow: hidden;
+
+      box-shadow:
+        0 25px 50px
+        rgba(
+          0,
+          0,
+          0,
+          0.25
+        );
+
+      text-align: center;
+      animation:
+        fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform:
+          translateY(
+            20px
+          );
+      }
+
+      to {
+        opacity: 1;
+        transform:
+          translateY(0);
+      }
+    }
+
+    .top-bar {
+      height: 8px;
+      background:
+        linear-gradient(
+          to right,
+          #22c55e,
+          #06b6d4
+        );
+    }
+
+    .content {
+      padding: 55px
+        40px;
+    }
+
+    .success-circle {
+      width: 95px;
+      height: 95px;
+      margin: auto;
+      border-radius: 50%;
+
+      background:
+        linear-gradient(
+          135deg,
+          #22c55e,
+          #16a34a
+        );
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      box-shadow:
+        0 12px 35px
+        rgba(
+          34,
+          197,
+          94,
+          0.35
+        );
+
+      margin-bottom: 30px;
+    }
+
+    .success-icon {
+      font-size: 42px;
+      color: white;
+      font-weight: bold;
+    }
+
+    h1 {
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      color: #d1d5db;
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    p {
+      color: #94a3b8;
+      font-size: 15px;
+      line-height: 1.9;
+      margin-bottom: 35px;
+    }
+
+    .highlight {
+      color: #22c55e;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+
+      background:
+        linear-gradient(
+          to right,
+          #22c55e,
+          #16a34a
+        );
+
+      color: white;
+      text-decoration: none;
+
+      padding: 16px
+        34px;
+
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+
+      transition:
+        all 0.3s ease;
+
+      box-shadow:
+        0 10px 25px
+        rgba(
+          34,
+          197,
+          94,
+          0.25
+        );
+    }
+
+    .btn:hover {
+      transform:
+        translateY(-3px);
+
+      box-shadow:
+        0 18px 35px
+        rgba(
+          34,
+          197,
+          94,
+          0.4
+        );
+    }
+
+    .footer {
+      border-top:
+        1px solid
+        rgba(
+          255,
+          255,
+          255,
+          0.08
+        );
+
+      padding: 22px;
+      color: #94a3b8;
+      font-size: 13px;
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          0.03
+        );
+    }
+
+    @media (
+      max-width: 600px
+    ) {
+      .content {
+        padding:
+          40px 25px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+
+    <div class="top-bar"></div>
+
+    <div class="content">
+
+      <div class="success-circle">
+        <span
+          class="success-icon"
+        >
+          ✓
+        </span>
+      </div>
+
+      <h1>
+        Account Activated
+      </h1>
+
+      <h2>
+        Welcome,
+        <span
+          class="highlight"
+        >
+          <%= name %>
+        </span>
+      </h2>
+
+      <p>
+        Your account has been
+        successfully activated.
+        You can now access the
+        EV Workshop ERP and
+        start managing workshop
+        operations seamlessly.
+      </p>
+
+      <a
+        href="<%= loginUrl %>"
+        class="btn"
+      >
+        Open Dashboard →
+      </a>
+
+    </div>
+
+    <div class="footer">
+      ©
+      <%= new Date().getFullYear() %>
+      EV Workshop ERP
+      • Secure Access
+    </div>
+
+  </div>
+
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+
+  <title>
+    Activate Account
+  </title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:
+        "Inter",
+        sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:
+        linear-gradient(
+          135deg,
+          #0f172a,
+          #1e293b,
+          #0f766e
+        );
+      padding:20px;
+    }
+
+    .card{
+      width:100%;
+      max-width:520px;
+      border-radius:30px;
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          0.08
+        );
+
+      backdrop-filter:
+        blur(20px);
+
+      border:
+        1px solid
+        rgba(
+          255,
+          255,
+          255,
+          0.12
+        );
+
+      text-align:center;
+
+      padding:50px 40px;
+
+      box-shadow:
+        0 25px 50px
+        rgba(
+          0,
+          0,
+          0,
+          0.2
+        );
+    }
+
+    .icon{
+      font-size:70px;
+      margin-bottom:20px;
+    }
+
+    h1{
+      color:white;
+      margin-bottom:12px;
+      font-size:30px;
+    }
+
+    p{
+      color:#cbd5e1;
+      line-height:1.8;
+      margin-bottom:30px;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+
+      background:
+        linear-gradient(
+          to right,
+          #22c55e,
+          #16a34a
+        );
+
+      color:white;
+
+      padding:
+        16px 32px;
+
+      border-radius:14px;
+
+      font-size:15px;
+      font-weight:600;
+
+      transition:.3s;
+    }
+
+    .btn:hover{
+      transform:
+        translateY(-2px);
+    }
+
+    .dashboard-btn{
+      display:none;
+      text-decoration:none;
+    }
+
+    .message{
+      margin-top:20px;
+      color:#fff;
+      font-weight:500;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div
+    id="icon"
+    class="icon"
+  >
+    🔐
+  </div>
+
+  <h1 id="title">
+    Activate Your Account
+  </h1>
+
+  <p id="description">
+    Click below to activate your account and access the EV Workshop ERP.
+  </p>
+
+  <button
+    id="activateBtn"
+    class="btn"
+  >
+    Activate Account
+  </button>
+
+  <a
+    href="<%= loginUrl %>"
+    id="dashboardBtn"
+    class="btn dashboard-btn"
+  >
+    Go To Dashboard →
+  </a>
+
+  <div
+    id="message"
+    class="message"
+  >
+  </div>
+
+</div>
+
+<script>
+  const token =
+    "<%= token %>";
+
+  const activateBtn =
+    document.getElementById(
+      "activateBtn"
+    );
+
+  const dashboardBtn =
+    document.getElementById(
+      "dashboardBtn"
+    );
+
+  const title =
+    document.getElementById(
+      "title"
+    );
+
+  const description =
+    document.getElementById(
+      "description"
+    );
+
+  const message =
+    document.getElementById(
+      "message"
+    );
+
+  const icon =
+    document.getElementById(
+      "icon"
+    );
+
+  activateBtn
+    .addEventListener(
+      "click",
+      async () => {
+
+        activateBtn.disabled =
+          true;
+
+        activateBtn.innerText =
+          "Activating...";
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/auth/activate-account/${token}`,
+              {
+                method:
+                  "POST",
+              }
+            );
+
+          const data =
+            await response.json();
+
+          if (
+            !data.success
+          ) {
+            throw new Error(
+              data.message
+            );
+          }
+
+          // SUCCESS
+
+          icon.innerHTML =
+            "✅";
+
+          title.innerText =
+            "Account Activated";
+
+          description.innerText =
+            "Your account has been activated successfully.";
+
+          message.innerText =
+            data.message;
+
+          activateBtn.style.display =
+            "none";
+
+          dashboardBtn.style.display =
+            "inline-flex";
+
+        } catch (
+          error
+        ) {
+
+          icon.innerHTML =
+            "❌";
+
+          title.innerText =
+            "Activation Failed";
+
+          description.innerText =
+            error.message;
+
+          activateBtn.style.display =
+            "none";
+        }
+      }
+    );
+</script>
+
+</body>
+</html>
