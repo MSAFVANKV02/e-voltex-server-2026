@@ -7,6 +7,7 @@ import {
   loginAccountUser,
   registerAccountUser,
   verifyForgotPasswordOtp,
+  logoutUser,
 } from "../Controllers/authController.js";
 import { upload, uploadByCategory } from "../middlewares/multerUpload.js";
 
@@ -34,6 +35,8 @@ router.post("/login", loginAccountUser);
 router.post("/forgot-password", forgotPassword);
 
 router.post("/verify-forgot-password-otp", verifyForgotPasswordOtp);
+
+router.post("/logout", logoutUser);
 
 // router.get("/activate-account/:userId", activateAccount);
 router.post("/activate-account/:token", activateAccount);

@@ -12,6 +12,11 @@ import connectDB from "./connection/mongoDb.js";
 
 import authRouter from "./routes/authRoute.js";
 import uploadRouter from "./routes/uploadRoute.js";
+import attendanceRoute from "./routes/attendanceRoute.js";
+import settingsRoute from "./routes/settingsRoute.js";
+import branchRoute from "./routes/branchRoute.js"
+
+
 
 import { controllerHandleError } from "./errors/controllerErrorHandler.js";
 import { activateAccount } from "./Controllers/authController.js";
@@ -129,6 +134,12 @@ app.get("/activate-account/:token", (req: Request, res: Response) => {
 });
 
 app.use("/api/auth", authRouter);
+
+app.use("/api/auth/attendance", attendanceRoute);
+
+app.use("/api/settings", settingsRoute);
+
+app.use("/api/brand", branchRoute);
 
 app.use("/api/upload", uploadRouter);
 

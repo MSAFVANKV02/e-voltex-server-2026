@@ -24,7 +24,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
   // ================= REQUEST BODY =======================
   // =====================================================
-  console.log(req.body, "register func");
+  // console.log(req.body, "register func");
 
   const {
     name,
@@ -380,7 +380,7 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
     // ================= CREATE JWT TOKEN ==================
     // =====================================================
 
-    const token = generateToken({
+    const token = await generateToken({
       id: user._id,
       role: user.role,
       branchId: user.branchId,
@@ -717,5 +717,42 @@ export const verifyForgotPasswordOtp = asyncHandler(
     await user.save();
 
     return successResponse(res, null, "Password updated successfully");
+  },
+);
+
+
+// =====================================================
+// ==================== LOGOUT USER ====================
+// =====================================================
+
+export const logoutUser = asyncHandler(
+  async (req: any, res: any) => {
+    try {
+      // ==========================================
+      // ============ CLEAR COOKIE ================
+      // ==========================================
+
+      res.clearCookie("accessToken", {
+        httpOnly: true,
+        secure:
+          process.env.NODE_ENV === "production",
+        sameSite: "strict",
+      });
+
+      // ==========================================
+      // ========= SUCCESS RESPONSE ===============
+      // ==========================================
+
+      return successResponse(
+        res,
+        null,
+        "User logged out successfully",
+      );
+    } catch (error) {
+      return controllerHandleError(
+        error,
+        res,
+      );
+    }
   },
 );
