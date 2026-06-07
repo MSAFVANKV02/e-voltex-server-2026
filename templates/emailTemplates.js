@@ -1,68 +1,135 @@
 // =====================================================
+// ================= BASE EMAIL LAYOUT =================
+// =====================================================
+
+const emailLayout = ({
+  appName = "E-VOLTEX",
+  content,
+}) => {
+  return `
+  <div style="
+    margin:0;
+    padding:30px 15px;
+    background:#f3f3f3;
+    font-family:Arial, sans-serif;
+  ">
+
+    <div style="
+      max-width:600px;
+      margin:auto;
+      background:#ffffff;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid #eaeaea;
+    ">
+
+      <!-- Header -->
+
+      <div style="
+        background:#67E0B0;
+        padding:28px 20px;
+        text-align:center;
+      ">
+        <h1 style="
+          margin:0;
+          font-size:32px;
+          font-weight:800;
+          color:#000;
+          letter-spacing:1px;
+        ">
+          ${appName}
+        </h1>
+      </div>
+
+      <!-- Body -->
+
+      <div style="
+        padding:50px 40px;
+        text-align:center;
+      ">
+        ${content}
+      </div>
+
+      <!-- Footer -->
+
+      <div style="
+        background:#E5E5E5;
+        padding:18px;
+        text-align:center;
+        font-size:13px;
+        color:#444;
+      ">
+        © ${new Date().getFullYear()}
+        EV Workshop ERP |
+        Powered by Safenettech
+      </div>
+
+    </div>
+  </div>
+  `;
+};
+
+// =====================================================
 // =============== LOGIN SUCCESS TEMPLATE ==============
 // =====================================================
 
 export const loginSuccessTemplate = ({
   name,
   loginTime,
-  appName = "EV Workshop ERP",
+  dashboardLink = "#",
 }) => {
-  return `
-      <div style="font-family: Arial, sans-serif; background:#f5f5f5; padding:40px;">
+  return emailLayout({
+    content: `
+      <h2 style="
+        margin:0;
+        font-size:28px;
+        font-weight:700;
+        color:#111;
+      ">
+        Welcome ${name},
+      </h2>
 
-        <div style="max-width:600px; margin:auto; background:white; border-radius:12px; overflow:hidden; box-shadow:0 0 20px rgba(0,0,0,.08);">
+      <p style="
+        font-size:16px;
+        margin:12px 0;
+        color:#333;
+      ">
+        Your account was logged in successfully.
+      </p>
 
-          <div style="background:#1E88E5; padding:30px; text-align:center;">
-            <h1 style="color:white; margin:0;">
-              ${appName}
-            </h1>
-          </div>
-
-          <div style="padding:40px;">
-            <h2>
-              Hello ${name},
-            </h2>
-
-            <p>
-              Your account was successfully logged in.
-            </p>
-
-            <div style="background:#F4F6F8; padding:20px; border-radius:8px; margin:20px 0;">
-              <p>
-                <strong>Login Time:</strong>
-                ${loginTime}
-              </p>
-            </div>
-
-            <p>
-              If this wasn't you, please contact support immediately.
-            </p>
-
-            <div style="margin-top:30px;">
-              <a
-                href="#"
-                style="
-                  background:#1E88E5;
-                  color:white;
-                  padding:14px 24px;
-                  text-decoration:none;
-                  border-radius:8px;
-                  display:inline-block;
-                "
-              >
-                Open Dashboard
-              </a>
-            </div>
-          </div>
-
-          <div style="background:#fafafa; padding:20px; text-align:center; color:#777;">
-            © ${new Date().getFullYear()}
-            ${appName}
-          </div>
-
-        </div>
+      <div style="
+        background:#f8f8f8;
+        border-radius:8px;
+        padding:14px;
+        margin:24px auto;
+        max-width:320px;
+      ">
+        <p style="
+          margin:0;
+          font-size:14px;
+          color:#444;
+        ">
+          <strong>Login Time:</strong> ${loginTime}
+        </p>
       </div>
-    `;
+
+      <a
+        href="${dashboardLink}"
+        style="
+          display:inline-block;
+          background:#67E0B0;
+          color:#000;
+          text-decoration:none;
+          padding:14px 28px;
+          border-radius:10px;
+          font-size:15px;
+          font-weight:700;
+        "
+      >
+        OPEN DASHBOARD
+      </a>
+    `,
+  });
 };
 
 // =====================================================
@@ -73,86 +140,125 @@ export const registrationTemplate = ({
   name,
   activateLink,
   role,
-  appName = "EV Workshop ERP",
 }) => {
-  return `
-      <div style="font-family: Arial, sans-serif; background:#f5f5f5; padding:40px;">
+  return emailLayout({
+    content: `
+      <h2 style="
+        margin:0;
+        font-size:28px;
+        font-weight:700;
+        color:#111;
+      ">
+        Welcome ${name},
+      </h2>
 
-        <div style="max-width:600px; margin:auto; background:white; border-radius:12px; overflow:hidden; box-shadow:0 0 20px rgba(0,0,0,.08);">
+      <p style="
+        font-size:16px;
+        margin:12px 0;
+        color:#333;
+      ">
+        Your account has been created successfully.
+      </p>
 
-          <!-- Header -->
+      <p style="
+        font-size:16px;
+        margin-top:18px;
+        color:#222;
+      ">
+        <strong>Role Assigned:</strong>
+        ${role}
+      </p>
 
-          <div style="background:#1E88E5; padding:30px; text-align:center;">
-            <h1 style="color:white; margin:0;">
-              ${appName}
-            </h1>
-          </div>
+      <p style="
+        margin-top:40px;
+        font-size:16px;
+        color:#444;
+      ">
+        Before using your account, please activate it.
+      </p>
 
-          <!-- Body -->
-
-          <div style="padding:40px;">
-
-            <h2>
-              Welcome ${name},
-            </h2>
-
-            <p>
-              Your account has been created successfully.
-            </p>
-
-            <p>
-              Role Assigned:
-              <strong>
-                ${role}
-              </strong>
-            </p>
-
-            <p>
-              Before using your account, please activate it.
-            </p>
-
-            <!-- Activate Button -->
-
-            <div style="margin-top:30px; text-align:center;">
-
-              <a
-                href="${activateLink}"
-                style="
-                  background:#28A745;
-                  color:white;
-                  padding:14px 30px;
-                  text-decoration:none;
-                  border-radius:8px;
-                  display:inline-block;
-                  font-weight:bold;
-                "
-              >
-                Activate Your Account
-              </a>
-
-            </div>
-
-            <p style="margin-top:30px; color:#777;">
-              If the button does not work, copy and paste this link:
-            </p>
-
-            <p>
-              <a href="${activateLink}">
-                ${activateLink}
-              </a>
-            </p>
-
-          </div>
-
-          <!-- Footer -->
-
-          <div style="background:#fafafa; padding:20px; text-align:center; color:#777;">
-            © ${new Date().getFullYear()}
-            ${appName}
-          </div>
-
-        </div>
-
+      <div style="margin-top:25px;">
+        <a
+          href="${activateLink}"
+          style="
+            display:inline-block;
+            background:#67E0B0;
+            color:#000;
+            text-decoration:none;
+            padding:15px 32px;
+            border-radius:10px;
+            font-size:15px;
+            font-weight:700;
+          "
+        >
+          ACTIVATE ACCOUNT
+        </a>
       </div>
-    `;
+    `,
+  });
+};
+
+
+// =====================================================
+// =========== FORGOT PASSWORD TEMPLATE ================
+// =====================================================
+
+export const forgotPasswordOtpTemplate = ({
+  name,
+  otp,
+  appName = "E-VOLTEX",
+}) => {
+  return emailLayout({
+    appName,
+
+    content: `
+      <h2 style="
+        margin:0 0 15px;
+        font-size:28px;
+        color:#111;
+      ">
+        Password Reset Request
+      </h2>
+
+      <p style="
+        margin:0 0 20px;
+        color:#555;
+        font-size:16px;
+        line-height:1.7;
+      ">
+        Hi <b>${name}</b>, <br />
+        We received a request to reset your password.
+      </p>
+
+      <div style="
+        background:#f5f5f5;
+        display:inline-block;
+        padding:18px 40px;
+        border-radius:10px;
+        letter-spacing:8px;
+        font-size:34px;
+        font-weight:700;
+        color:#111;
+        margin:20px 0;
+      ">
+        ${otp}
+      </div>
+
+      <p style="
+        color:#666;
+        font-size:14px;
+        margin-top:20px;
+      ">
+        This OTP will expire in <b>10 minutes</b>.
+      </p>
+
+      <p style="
+        color:#888;
+        font-size:13px;
+        margin-top:10px;
+      ">
+        If you didn’t request this, please ignore this email.
+      </p>
+    `,
+  });
 };

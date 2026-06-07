@@ -7,11 +7,14 @@ import { asyncHandler, successResponse } from "../utils/asyncHandler.js";
 import { controllerHandleError } from "../errors/controllerErrorHandler.js";
 import { sendMail } from "../utils/sendMail.js";
 import {
+  forgotPasswordOtpTemplate,
   loginSuccessTemplate,
   registrationTemplate,
 } from "../templates/emailTemplates.js";
 import { generateToken } from "../utils/generateToken.js";
 import { generateEmployeeId } from "../helpers/generateEmployeeId.js";
+import { getUploadedFilePath } from "../helpers/filePathHelper.js";
+import { generateOtp } from "../helpers/generateOtp.js";
 
 // =====================================================
 // ================= REGISTER USER =====================
@@ -34,10 +37,20 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     createdBy,
   } = req.body ?? {};
 
-  if (!req.body) {
+  // const uploadedProfileImage = req.file
+  //   ? `/${req.file.path
+  //       .replace(process.cwd(), "")
+  //       .replace(/\\/g, "/")
+  //       .replace(/^\/+/, "")}`
+  //   : null;
+  const uploadedProfileImage = getUploadedFilePath(req, req.file, true);
+
+  const hasBodyFields = req.body && Object.keys(req.body).length > 0;
+
+  if (!hasBodyFields && !req.file) {
     return res.status(400).json({
       success: false,
-      message: "Request body must be sent as JSON",
+      message: "Request body must be sent as JSON or form data",
     });
   }
 
@@ -45,12 +58,30 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // ================= BASIC VALIDATION ==================
   // =====================================================
 
-  if (!name?.trim() || !phone?.trim() || !password?.trim() || !role) {
+  const requiredFields = {
+    name,
+    phone,
+    password,
+    role,
+  };
+
+  const missingFields = Object.entries(requiredFields)
+    .filter(([_, value]) => !value?.toString().trim())
+    .map(([key]) => key);
+
+  if (missingFields.length > 0) {
     return res.status(400).json({
       success: false,
-      message: "Name, phone, password and role are required",
+      message: `${missingFields.join(", ")} required`,
     });
   }
+
+  // if (!name?.trim() || !phone?.trim() || !password?.trim() || !role) {
+  //   return res.status(400).json({
+  //     success: false,
+  //     message: "Name, phone, password and role are required",
+  //   });
+  // }
 
   // =====================================================
   // ================= EMAIL VALIDATION ==================
@@ -200,7 +231,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
 
     branchId: branchId || null,
 
-    profileImage: profileImage || null,
+    profileImage: uploadedProfileImage || profileImage || null,
 
     employeeId,
     activationToken,
@@ -550,3 +581,141 @@ export const getActivationStatus = asyncHandler(async (req: any, res: any) => {
     },
   });
 });
+
+// =====================================================
+// ============== FORGOT PASSWORD ======================
+// =====================================================
+
+export const forgotPassword = asyncHandler(async (req: any, res: any) => {
+  const { email } = req.body ?? {};
+
+  if (!email?.trim()) {
+    throw new Error("Email required");
+  }
+
+  const user = await User.findOne({
+    email: email.trim().toLowerCase(),
+  });
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  // =====================================================
+  // ================= GENERATE OTP ======================
+  // =====================================================
+
+  const otp = generateOtp();
+
+  // =====================================================
+  // ================= SAVE OTP ==========================
+  // =====================================================
+
+  user.forgotPasswordOtp = otp;
+
+  user.forgotPasswordOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+
+  await user.save();
+
+  // =====================================================
+  // ================= SEND EMAIL ========================
+  // =====================================================
+
+  sendMail({
+    emailTo: user.email,
+
+    subject: "Reset Password OTP",
+
+    template: forgotPasswordOtpTemplate,
+
+    data: {
+      name: user.name,
+      otp,
+    },
+  });
+
+  return successResponse(res, null, "OTP sent to email");
+});
+
+// =====================================================
+// ===== VERIFY OTP AND RESET PASSWORD =================
+// =====================================================
+
+export const verifyForgotPasswordOtp = asyncHandler(
+  async (req: any, res: any) => {
+    const { email, otp, password } = req.body ?? {};
+
+    // =====================================================
+    // ================= VALIDATION ========================
+    // =====================================================
+
+    const requiredFields = {
+      email,
+      otp,
+      password,
+    };
+
+    const missingFields = Object.entries(requiredFields)
+      .filter(([_, value]) => !value?.toString().trim())
+      .map(([key]) => key);
+
+    if (missingFields.length > 0) {
+      throw new Error(`${missingFields.join(", ")} required`);
+    }
+
+    if (password.length < 6) {
+      throw new Error("Password must be at least 6 characters");
+    }
+
+    // =====================================================
+    // ================= FIND USER =========================
+    // =====================================================
+
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    }).select("+password");
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    // =====================================================
+    // ================= OTP CHECK =========================
+    // =====================================================
+
+    if (user.forgotPasswordOtp !== otp) {
+      throw new Error("Invalid OTP");
+    }
+
+    // =====================================================
+    // ================= OTP EXPIRY ========================
+    // =====================================================
+
+    if (
+      !user.forgotPasswordOtpExpiry ||
+      new Date() > user.forgotPasswordOtpExpiry
+    ) {
+      throw new Error("OTP expired");
+    }
+
+    // =====================================================
+    // ================= HASH PASSWORD =====================
+    // =====================================================
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // =====================================================
+    // ================= UPDATE USER =======================
+    // =====================================================
+
+    user.password = hashedPassword;
+
+    user.forgotPasswordOtp = undefined;
+
+    user.forgotPasswordOtpExpiry = undefined;
+
+    await user.save();
+
+    return successResponse(res, null, "Password updated successfully");
+  },
+);

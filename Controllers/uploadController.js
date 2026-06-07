@@ -36,7 +36,7 @@ export const uploadFiles =
       // =====================================================
 
       const category =
-        req.body.category ||
+        req.body.imgPath ||
         "others";
 
       // =====================================================

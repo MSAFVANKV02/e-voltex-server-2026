@@ -1,19 +1,13 @@
 import multer from "multer";
 import path from "path";
 
-import {
-  createFolderIfNotExists,
-} from "../helpers/fileUploadHelper.js";
+import { createFolderIfNotExists } from "../helpers/fileUploadHelper.js";
 
 // =====================================================
 // ================= FILE FILTER =======================
 // =====================================================
 
-const fileFilter = (
-  req,
-  file,
-  cb
-) => {
+const fileFilter = (req, file, cb) => {
   cb(null, true);
 };
 
@@ -21,79 +15,51 @@ const fileFilter = (
 // ================= STORAGE CONFIG ====================
 // =====================================================
 
-const storage =
-  multer.diskStorage({
-    // =====================================================
-    // ================= DESTINATION =======================
-    // =====================================================
+const storage = multer.diskStorage({
+  // =====================================================
+  // ================= DESTINATION =======================
+  // =====================================================
 
-    destination: (
-      req,
-      file,
-      cb
-    ) => {
-      try {
-        // =====================================================
-        // ========= GET CATEGORY FROM REQUEST ================
-        // =====================================================
+  destination: (req, file, cb) => {
+    try {
+      console.log(req.body, "multer body");
 
-        const category =
-          req.body.category ||
-          "others";
+      const imgPath = req.body.imgPath || "others";
 
-        const uploadPath =
-          createFolderIfNotExists(
-            category
-          );
+      const uploadPath = createFolderIfNotExists(imgPath);
 
-        cb(
-          null,
-          uploadPath
-        );
-      } catch (error) {
-        cb(error);
-      }
-    },
+      cb(null, uploadPath);
+    } catch (error) {
+      cb(error);
+    }
+  },
 
-    // =====================================================
-    // ================= FILE NAME =========================
-    // =====================================================
+  // =====================================================
+  // ================= FILE NAME =========================
+  // =====================================================
 
-    filename: (
-      req,
-      file,
-      cb
-    ) => {
-      const extension =
-        path.extname(
-          file.originalname
-        );
+  filename: (req, file, cb) => {
+    const extension = path.extname(file.originalname);
 
-      const uniqueName = `${Date.now()}-${Math.round(
-        Math.random() *
-          1e9
-      )}${extension}`;
+    const uniqueName = `${Date.now()}-${Math.round(
+      Math.random() * 1e9,
+    )}${extension}`;
 
-      cb(
-        null,
-        uniqueName
-      );
-    },
-  });
+    cb(null, uniqueName);
+  },
+});
 
 // =====================================================
 // ================= MULTER INSTANCE ===================
 // =====================================================
 
-export const upload =
-  multer({
-    storage,
-    fileFilter,
+export const upload = multer({
+  storage,
+  fileFilter,
 
-    limits: {
-      fileSize:
-        10 *
-        1024 *
-        1024,
-    },
-  });
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+  },
+});
+
+export const uploadByCategory = (fieldName) => upload.single(fieldName);

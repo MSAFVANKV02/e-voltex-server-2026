@@ -30,6 +30,9 @@ export interface IUser extends Document {
 
   activationToken?: string;
 
+  forgotPasswordOtp?: string;
+  forgotPasswordOtpExpiry?: Date;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -87,6 +90,14 @@ const UserSchema = new Schema<IUser>(
     },
 
     lastLogin: {
+      type: Date,
+    },
+
+    forgotPasswordOtp: {
+      type: String,
+    },
+
+    forgotPasswordOtpExpiry: {
       type: Date,
     },
 

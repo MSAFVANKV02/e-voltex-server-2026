@@ -2,12 +2,13 @@ import express from "express";
 
 import {
   activateAccount,
+  forgotPassword,
   getActivationStatus,
   loginAccountUser,
   registerAccountUser,
+  verifyForgotPasswordOtp,
 } from "../Controllers/authController.js";
-
-// import { uploadFile } from "../middlewares/multerUpload.js";
+import { upload, uploadByCategory } from "../middlewares/multerUpload.js";
 
 const router = express.Router();
 
@@ -15,19 +16,24 @@ const router = express.Router();
 // ================= REGISTER ==========================
 // =====================================================
 
-router.post(
-  "/register",
+// router.post(
+//   "/register",
 
-  //   uploadFile("users/profile").single("profileImage"),
+//   upload.single("profileImage"),
 
-  registerAccountUser,
-);
+//   registerAccountUser,
+// );
+router.post("/register", uploadByCategory("profileImage"), registerAccountUser);
 
 // =====================================================
 // ================= LOGIN =============================
 // =====================================================
 
 router.post("/login", loginAccountUser);
+
+router.post("/forgot-password", forgotPassword);
+
+router.post("/verify-forgot-password-otp", verifyForgotPasswordOtp);
 
 // router.get("/activate-account/:userId", activateAccount);
 router.post("/activate-account/:token", activateAccount);
