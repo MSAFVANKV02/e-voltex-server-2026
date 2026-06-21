@@ -1,46 +1,46 @@
-import { asyncHandler, successResponse } from "../utils/asyncHandler.js";
-import User, { UserRole } from "../Models/userSchema.js";
-import bcrypt from "bcryptjs";
-import { loginSuccessTemplate } from "../templates/emailTemplates.js";
-import { sendMail } from "../utils/sendMail.js";
-import { controllerHandleError } from "../errors/controllerErrorHandler.js";
-import { generateToken, getJwtExpiry } from "../utils/generateToken.js";
-import Attendance from "../Models/attendanceSchema.js";
-import Settings from "../Models/settingsSchema.js";
-import { parseClockTimeToMinutes } from "./settingsController.js";
-import { calculateDistanceInMeters } from "../helpers/locationHelper.js";
-import Branch from "../Models/branchSchema.js";
-
+import { asyncHandler, successResponse } from "../utils/asyncHandler.js"
+import { UserRole, Users } from "../Models/userSchema.js"
+import bcrypt from "bcryptjs"
+import { loginSuccessTemplate } from "../templates/emailTemplates.js"
+import { sendMail } from "../utils/sendMail.js"
+import { controllerHandleError } from "../errors/controllerErrorHandler.js"
+import { generateToken, getJwtExpiry } from "../utils/generateToken.js"
+import Attendance from "../Models/attendanceSchema.js"
+import Settings from "../Models/settingsSchema.js"
+import { parseClockTimeToMinutes } from "./settingsController.js"
+import { calculateDistanceInMeters } from "../helpers/locationHelper.js"
+import { Branch } from "../Models/branchSchema.js"
+import { formatTo12Hour } from "../utils/timeFormater.js"
 
 const formatDurationText = (totalSeconds: number) => {
-  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const seconds = Math.max(0, Math.floor(totalSeconds))
 
-  const hours = Math.floor(seconds / 3600);
+  const hours = Math.floor(seconds / 3600)
 
-  const minutes = Math.floor((seconds % 3600) / 60);
+  const minutes = Math.floor((seconds % 3600) / 60)
 
-  const remainingSeconds = seconds % 60;
+  const remainingSeconds = seconds % 60
 
-  const parts = [];
+  const parts = []
 
   if (hours) {
-    parts.push(`${hours}H`);
+    parts.push(`${hours}H`)
   }
 
   if (minutes) {
-    parts.push(`${minutes}M`);
+    parts.push(`${minutes}M`)
   }
 
   if (remainingSeconds || parts.length === 0) {
-    parts.push(`${remainingSeconds}S`);
+    parts.push(`${remainingSeconds}S`)
   }
 
-  return parts.join(" ");
-};
+  return parts.join(" ")
+}
 
 const syncAttendanceWorkingTime = (attendance: any) => {
-  let idleSeconds = 0;
-  let workedSeconds = 0;
+  let idleSeconds = 0
+  let workedSeconds = 0
 
   attendance.sessions.forEach((session: any, index: number) => {
     if (session.checkOut) {
@@ -48,102 +48,77 @@ const syncAttendanceWorkingTime = (attendance: any) => {
         (new Date(session.checkOut).getTime() -
           new Date(session.checkIn).getTime()) /
           1000,
-      );
+      )
     }
 
-    const previousSession = attendance.sessions[index - 1];
+    const previousSession = attendance.sessions[index - 1]
 
     if (previousSession?.checkOut) {
       idleSeconds += Math.floor(
         (new Date(session.checkIn).getTime() -
           new Date(previousSession.checkOut).getTime()) /
           1000,
-      );
+      )
     }
-  });
+  })
 
-  idleSeconds = Math.max(0, idleSeconds);
+  idleSeconds = Math.max(0, idleSeconds)
 
-  workedSeconds = Math.max(0, workedSeconds);
+  workedSeconds = Math.max(0, workedSeconds)
 
-  attendance.totalIdleMinutes = Math.floor(idleSeconds / 60);
+  attendance.totalIdleMinutes = Math.floor(idleSeconds / 60)
 
-  attendance.totalWorkedMinutes = Math.floor(workedSeconds / 60);
+  attendance.totalWorkedMinutes = Math.floor(workedSeconds / 60)
 
   attendance.totalWorkingTime = {
     idleTime: idleSeconds,
     idleTimeText: formatDurationText(idleSeconds),
     totalWorked: workedSeconds,
     totalWorkedText: formatDurationText(workedSeconds),
-  };
-};
+  }
+}
 
 const getCurrentTimeMinutes = () => {
-  const now = new Date();
+  const now = new Date()
 
-  return now.getHours() * 60 + now.getMinutes();
-};
+  return now.getHours() * 60 + now.getMinutes()
+}
 
-const getUserAttendanceSettings = (
-  settings: any,
-  userId: any,
-) => {
-  const globalSettings =
-    settings?.attendanceSettings || {};
+const getUserAttendanceSettings = (settings: any, userId: any) => {
+  const globalSettings = settings?.attendanceSettings || {}
 
-  const userSchedule =
-    settings?.userAttendanceSettings?.find(
-      (schedule: any) =>
-        String(schedule.userId) ===
-        String(userId),
-    );
+  const userSchedule = settings?.userAttendanceSettings?.find(
+    (schedule: any) => String(schedule.userId) === String(userId),
+  )
 
   if (!userSchedule) {
-    return globalSettings;
+    return globalSettings
   }
 
   return {
     enableAttendance:
-      userSchedule
-        ?.attendanceSettings
-        ?.enableAttendance ??
+      userSchedule?.attendanceSettings?.enableAttendance ??
       globalSettings.enableAttendance,
 
     jwtExpiry: {
       type:
-        userSchedule
-          ?.attendanceSettings
-          ?.jwtExpiry?.type ??
-        globalSettings
-          ?.jwtExpiry?.type,
+        userSchedule?.attendanceSettings?.jwtExpiry?.type ??
+        globalSettings?.jwtExpiry?.type,
 
       hours:
-        userSchedule
-          ?.attendanceSettings
-          ?.jwtExpiry?.hours ??
-        globalSettings
-          ?.jwtExpiry?.hours,
+        userSchedule?.attendanceSettings?.jwtExpiry?.hours ??
+        globalSettings?.jwtExpiry?.hours,
 
       startTime:
-        userSchedule
-          ?.attendanceSettings
-          ?.jwtExpiry
-          ?.startTime ??
-        globalSettings
-          ?.jwtExpiry
-          ?.startTime,
+        userSchedule?.attendanceSettings?.jwtExpiry?.startTime ??
+        globalSettings?.jwtExpiry?.startTime,
 
       endTime:
-        userSchedule
-          ?.attendanceSettings
-          ?.jwtExpiry
-          ?.endTime ??
-        globalSettings
-          ?.jwtExpiry
-          ?.endTime,
+        userSchedule?.attendanceSettings?.jwtExpiry?.endTime ??
+        globalSettings?.jwtExpiry?.endTime,
     },
-  };
-};
+  }
+}
 
 const isInsideTimeWindow = (
   currentMinutes: number,
@@ -151,25 +126,23 @@ const isInsideTimeWindow = (
   endMinutes: number,
 ) => {
   if (startMinutes < endMinutes) {
-    return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+    return currentMinutes >= startMinutes && currentMinutes < endMinutes
   }
 
-  return currentMinutes >= startMinutes || currentMinutes < endMinutes;
-};
+  return currentMinutes >= startMinutes || currentMinutes < endMinutes
+}
 
 const getAttendanceDateBySchedule = (attendanceSettings: any) => {
-  const attendanceDate = new Date();
+  const attendanceDate = new Date()
 
-  const jwtExpiry = attendanceSettings?.jwtExpiry;
+  const jwtExpiry = attendanceSettings?.jwtExpiry
 
   if (jwtExpiry?.type === "time") {
-    const startMinutes = parseClockTimeToMinutes(
-      jwtExpiry.startTime || "09:00",
-    );
+    const startMinutes = parseClockTimeToMinutes(jwtExpiry.startTime || "09:00")
 
-    const endMinutes = parseClockTimeToMinutes(jwtExpiry.endTime || "18:00");
+    const endMinutes = parseClockTimeToMinutes(jwtExpiry.endTime || "18:00")
 
-    const currentMinutes = getCurrentTimeMinutes();
+    const currentMinutes = getCurrentTimeMinutes()
 
     if (
       startMinutes !== null &&
@@ -177,14 +150,14 @@ const getAttendanceDateBySchedule = (attendanceSettings: any) => {
       startMinutes > endMinutes &&
       currentMinutes < endMinutes
     ) {
-      attendanceDate.setDate(attendanceDate.getDate() - 1);
+      attendanceDate.setDate(attendanceDate.getDate() - 1)
     }
   }
 
-  attendanceDate.setHours(0, 0, 0, 0);
+  attendanceDate.setHours(0, 0, 0, 0)
 
-  return attendanceDate;
-};
+  return attendanceDate
+}
 
 // =====================================================
 // ============= LOGIN USER WITH ATTENDANCE ============
@@ -214,7 +187,7 @@ const getAttendanceDateBySchedule = (attendanceSettings: any) => {
 //       // ================= FIND USER =========================
 //       // =====================================================
 
-//       const user = await User.findOne({
+//       const user = await Users.findOne({
 //         phone,
 //       }).select("+password");
 
@@ -269,7 +242,6 @@ const getAttendanceDateBySchedule = (attendanceSettings: any) => {
 //           message: "Attendance is disabled",
 //         });
 //       }
-
 
 //       const jwtExpiry = attendanceSettings?.jwtExpiry;
 
@@ -429,43 +401,32 @@ export const loginAccountWithAttendance = asyncHandler(
       // ================= REQUEST BODY ======================
       // =====================================================
 
-      const {
-        phone,
-        password,
-        latitude,
-        longitude,
-      } = req.body ?? {};
+      const { email, password, lat, lng, role } = req.body ?? {}
 
       // =====================================================
       // ================= VALIDATION ========================
       // =====================================================
 
-      if (
-        !phone?.trim() ||
-        !password?.trim()
-      ) {
+      if (!email?.trim() || !password?.trim()) {
         return res.status(400).json({
           success: false,
-          message:
-            "Phone and password are required",
-        });
+          message: "Phone and password are required",
+        })
       }
 
       // =====================================================
       // ================= FIND USER =========================
       // =====================================================
 
-      const user =
-        await User.findOne({
-          phone,
-        }).select("+password");
+      const user = await Users.findOne({
+        email,
+      }).select("+password")
 
       if (!user) {
         return res.status(404).json({
           success: false,
-          message:
-            "User not found",
-        });
+          message: "User not found",
+        })
       }
 
       // =====================================================
@@ -475,112 +436,76 @@ export const loginAccountWithAttendance = asyncHandler(
       if (!user.isActive) {
         return res.status(403).json({
           success: false,
-          message:
-            "User account is inactive",
-        });
+          message: "User account is inactive",
+        })
       }
 
       // =====================================================
       // ============== PASSWORD VALIDATION ==================
       // =====================================================
 
-      const isPasswordValid =
-        await bcrypt.compare(
-          password,
-          user.password
-        );
+      const isPasswordValid = await bcrypt.compare(password, user.password)
 
       if (!isPasswordValid) {
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid credentials",
-        });
+          message: "Invalid credentials",
+        })
       }
 
       // =====================================================
       // ================= SETTINGS ==========================
       // =====================================================
 
-      const settings =
-        await Settings.findOne();
+      const settings = await Settings.findOne()
 
-      const attendanceSettings =
-        getUserAttendanceSettings(
-          settings,
-          user._id
-        );
+      const attendanceSettings = getUserAttendanceSettings(settings, user._id)
 
       // =====================================================
       // ============ ATTENDANCE ENABLE CHECK ===============
       // =====================================================
 
-      if (
-        attendanceSettings &&
-        !attendanceSettings.enableAttendance
-      ) {
+      if (attendanceSettings && !attendanceSettings.enableAttendance) {
         return res.status(403).json({
           success: false,
-          message:
-            "Attendance is disabled",
-        });
+          message: "Attendance is disabled",
+        })
       }
 
       // =====================================================
       // =============== TIME WINDOW CHECK ===================
       // =====================================================
 
-      const jwtExpiry =
-        attendanceSettings?.jwtExpiry;
+      const jwtExpiry = attendanceSettings?.jwtExpiry
 
-      if (
-        jwtExpiry?.type ===
-        "time"
-      ) {
-        const startTime =
-          jwtExpiry.startTime ||
-          "09:00";
+      if (jwtExpiry?.type === "time") {
+        const startTime = jwtExpiry.startTime || "09:00"
 
-        const endTime =
-          jwtExpiry.endTime ||
-          "18:00";
+        const endTime = jwtExpiry.endTime || "18:00"
 
-        const startMinutes =
-          parseClockTimeToMinutes(
-            startTime
-          );
+        const startMinutes = parseClockTimeToMinutes(startTime)
 
-        const endMinutes =
-          parseClockTimeToMinutes(
-            endTime
-          );
+        const endMinutes = parseClockTimeToMinutes(endTime)
 
-        if (
-          startMinutes ===
-            null ||
-          endMinutes === null
-        ) {
+        if (startMinutes === null || endMinutes === null) {
           return res.status(400).json({
             success: false,
-            message:
-              "Attendance time settings are invalid",
-          });
+            message: "Attendance time settings are invalid",
+          })
         }
 
-        const currentMinutes =
-          getCurrentTimeMinutes();
+        const currentMinutes = getCurrentTimeMinutes()
+        const formattedStartTime = formatTo12Hour(startTime)
+        const formattedEndTime = formatTo12Hour(endTime)
 
         if (
-          !isInsideTimeWindow(
-            currentMinutes,
-            startMinutes,
-            endMinutes
-          )
+          role !== "SUPER_ADMIN" &&
+          !isInsideTimeWindow(currentMinutes, startMinutes, endMinutes)
         ) {
           return res.status(403).json({
             success: false,
-            message: `Attendance login allowed only between ${startTime} and ${endTime}`,
-          });
+            message: `Attendance login allowed only between ${formattedStartTime} and ${formattedEndTime}`,
+          })
         }
       }
 
@@ -588,162 +513,97 @@ export const loginAccountWithAttendance = asyncHandler(
       // =============== LOCATION CHECK ======================
       // =====================================================
 
-      let attendanceMarked =
-        false;
+      let attendanceMarked = false
 
-      let attendanceReason =
-        "";
+      let attendanceReason = ""
 
       if (user.branchId) {
-        const branch =
-          await Branch.findById(
-            user.branchId
-          );
+        const branch = await Branch.findById(user.branchId)
 
-        if (
-          branch?.locationEnabled
-        ) {
-          if (
-            latitude ===
-              undefined ||
-            longitude ===
-              undefined
-          ) {
+        if (branch?.locationEnabled) {
+          if (lat === undefined || lng === undefined) {
             return res.status(400).json({
               success: false,
-              message:
-                "Location required for attendance",
-            });
+              message: "Location required for attendance",
+            })
           }
 
-          const distance =
-            calculateDistanceInMeters(
-              Number(
-                latitude
-              ),
-              Number(
-                longitude
-              ),
-              branch.location
-                .latitude,
-              branch.location
-                .longitude
-            );
+          const distance = calculateDistanceInMeters(
+            Number(lat),
+            Number(lng),
+            branch.location.lat,
+            branch.location.lng,
+          )
 
-          const isInsideRadius =
-            distance <=
-            branch.attendanceRadius;
+          const isInsideRadius = distance <= branch.attendanceRadius
 
           // =====================================================
           // ============ ATTENDANCE MARKING =====================
           // =====================================================
 
-          if (
-            isInsideRadius
-          ) {
-            const today =
-              getAttendanceDateBySchedule(
-                attendanceSettings
-              );
+          if (isInsideRadius) {
+            const today = getAttendanceDateBySchedule(attendanceSettings)
 
-            let attendance =
-              await Attendance.findOne(
-                {
-                  userId:
-                    user._id,
-                  attendanceDate:
-                    today,
-                }
-              );
+            let attendance = await Attendance.findOne({
+              userId: user._id,
+              attendanceDate: today,
+            })
 
-            if (
-              !attendance
-            ) {
-              attendance =
-                await Attendance.create(
+            if (!attendance) {
+              attendance = await Attendance.create({
+                userId: user._id,
+
+                branchId: user.branchId,
+
+                attendanceDate: today,
+
+                sessions: [
                   {
-                    userId:
-                      user._id,
-
-                    branchId:
-                      user.branchId,
-
-                    attendanceDate:
-                      today,
-
-                    sessions:
-                      [
-                        {
-                          checkIn:
-                            new Date(),
-                        },
-                      ],
-                  }
-                );
+                    checkIn: new Date(),
+                  },
+                ],
+              })
             }
 
-            attendanceMarked =
-              true;
+            attendanceMarked = true
 
-            attendanceReason =
-              "Attendance marked successfully";
+            attendanceReason = "Attendance marked successfully"
           } else {
-            attendanceReason =
-              `Outside branch radius (${Math.round(
-                distance
-              )}m away)`;
+            attendanceReason = `Outside branch radius (${Math.round(
+              distance,
+            )}m away)`
           }
         } else {
           // =====================================================
           // ===== LOCATION DISABLED => MARK ATTENDANCE ==========
           // =====================================================
 
-          const today =
-            getAttendanceDateBySchedule(
-              attendanceSettings
-            );
+          const today = getAttendanceDateBySchedule(attendanceSettings)
 
-          let attendance =
-            await Attendance.findOne(
-              {
-                userId:
-                  user._id,
-                attendanceDate:
-                  today,
-              }
-            );
+          let attendance = await Attendance.findOne({
+            userId: user._id,
+            attendanceDate: today,
+          })
 
-          if (
-            !attendance
-          ) {
-            attendance =
-              await Attendance.create(
+          if (!attendance) {
+            attendance = await Attendance.create({
+              userId: user._id,
+
+              branchId: user.branchId,
+
+              attendanceDate: today,
+
+              sessions: [
                 {
-                  userId:
-                    user._id,
-
-                  branchId:
-                    user.branchId,
-
-                  attendanceDate:
-                    today,
-
-                  sessions:
-                    [
-                      {
-                        checkIn:
-                          new Date(),
-                      },
-                    ],
-                }
-              );
+                  checkIn: new Date(),
+                },
+              ],
+            })
           }
 
-          attendanceMarked =
-            true;
+          attendanceMarked = true
 
-          attendanceReason =
-            "Attendance marked";
+          attendanceReason = "Attendance marked"
         }
       }
 
@@ -751,10 +611,9 @@ export const loginAccountWithAttendance = asyncHandler(
       // ================= UPDATE LAST LOGIN =================
       // =====================================================
 
-      user.lastLogin =
-        new Date();
+      user.lastLogin = new Date()
 
-      await user.save();
+      await user.save()
 
       // =====================================================
       // ================= SEND LOGIN EMAIL ==================
@@ -762,83 +621,53 @@ export const loginAccountWithAttendance = asyncHandler(
 
       if (user.email) {
         sendMail({
-          emailTo:
-            user.email,
+          emailTo: user.email,
 
-          subject:
-            "Login Successful",
+          subject: "Login Successful",
 
-          template:
-            loginSuccessTemplate,
+          template: loginSuccessTemplate,
 
           data: {
-            name:
-              user.name,
+            name: user.name,
 
-            loginTime:
-              new Date().toLocaleString(),
+            loginTime: new Date().toLocaleString(),
           },
-        });
+        })
       }
 
       // =====================================================
       // ================= CREATE JWT TOKEN ==================
       // =====================================================
 
-      const {
-        cookieMaxAge,
-      } =
-        await getJwtExpiry(
-          user._id
-        );
+      const { cookieMaxAge } = await getJwtExpiry(user._id)
 
-      const token =
-        await generateToken(
-          {
-            id: user._id,
-            role:
-              user.role,
-            branchId:
-              user.branchId,
-          }
-        );
+      const token = await generateToken({
+        id: user._id,
+        role: user.role,
+        branchId: user.branchId,
+      })
 
       // =====================================================
       // ================= SET COOKIE ========================
       // =====================================================
 
-      res.cookie(
-        "accessToken",
-        token,
-        {
-          httpOnly:
-            true,
+      res.cookie("auth_token", token, {
+        httpOnly: true,
 
-          secure:
-            process.env
-              .NODE_ENV ===
-            "production",
+        secure: process.env.NODE_ENV === "production",
 
-          sameSite:
-            "strict",
+        sameSite: "strict",
 
-          maxAge:
-            cookieMaxAge,
-        }
-      );
+        maxAge: cookieMaxAge,
+      })
 
       // =====================================================
       // ============ REMOVE PASSWORD FROM RESPONSE ==========
       // =====================================================
 
-      const userObject =
-        user.toObject();
+      const userObject = user.toObject()
 
-      const {
-        password:
-          _password,
-        ...userResponse
-      } = userObject;
+      const { password: _password, ...userResponse } = userObject
 
       // =====================================================
       // ================= SUCCESS RESPONSE ==================
@@ -847,8 +676,7 @@ export const loginAccountWithAttendance = asyncHandler(
       return successResponse(
         res,
         {
-          user:
-            userResponse,
+          user: userResponse,
 
           token,
 
@@ -856,51 +684,48 @@ export const loginAccountWithAttendance = asyncHandler(
 
           attendanceReason,
         },
-        "User logged in successfully"
-      );
+        "User logged in successfully",
+      )
     } catch (error) {
-      return controllerHandleError(
-        error,
-        res
-      );
+      return controllerHandleError(error, res)
     }
-  }
-);
+  },
+)
 
 // =====================================================
 // ============= LOGOUT USER WITH ATTENDANCE ============
 // =====================================================
 export const logoutWithAttendance = asyncHandler(async (req: any, res: any) => {
-  const userId = req.user.id;
+  const userId = req.user.id
 
-  const settings = await Settings.findOne();
+  const settings = await Settings.findOne()
 
-  const attendanceSettings = getUserAttendanceSettings(settings, userId);
+  const attendanceSettings = getUserAttendanceSettings(settings, userId)
 
-  const today = getAttendanceDateBySchedule(attendanceSettings);
+  const today = getAttendanceDateBySchedule(attendanceSettings)
 
   const attendance = await Attendance.findOne({
     userId,
     attendanceDate: today,
-  });
+  })
 
   if (attendance) {
-    const sessions = attendance.sessions;
+    const sessions = attendance.sessions
 
-    const lastSession = sessions[sessions.length - 1];
+    const lastSession = sessions[sessions.length - 1]
 
     if (lastSession && !lastSession.checkOut) {
-      lastSession.checkOut = new Date();
+      lastSession.checkOut = new Date()
 
-      attendance.status = "checked_out";
+      attendance.status = "checked_out"
 
-      syncAttendanceWorkingTime(attendance);
+      syncAttendanceWorkingTime(attendance)
 
-      await attendance.save();
+      await attendance.save()
     }
   }
 
-  res.clearCookie("accessToken");
+  res.clearCookie("accessToken")
 
-  return successResponse(res, null, "Logout successful");
-});
+  return successResponse(res, null, "Logout successful")
+})

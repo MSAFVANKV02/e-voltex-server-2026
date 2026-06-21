@@ -1,20 +1,21 @@
-import bcrypt from "bcryptjs";
-import crypto from "crypto";
-import User, { UserRole } from "../Models/userSchema.js";
+import bcrypt from "bcryptjs"
+import crypto from "crypto"
+import { UserRole, Users } from "../Models/userSchema.js"
 
-import { asyncHandler, successResponse } from "../utils/asyncHandler.js";
+import { asyncHandler, successResponse } from "../utils/asyncHandler.js"
 
-import { controllerHandleError } from "../errors/controllerErrorHandler.js";
-import { sendMail } from "../utils/sendMail.js";
+import { controllerHandleError } from "../errors/controllerErrorHandler.js"
+import { sendMail } from "../utils/sendMail.js"
 import {
   forgotPasswordOtpTemplate,
   loginSuccessTemplate,
   registrationTemplate,
-} from "../templates/emailTemplates.js";
-import { generateToken } from "../utils/generateToken.js";
-import { generateEmployeeId } from "../helpers/generateEmployeeId.js";
-import { getUploadedFilePath } from "../helpers/filePathHelper.js";
-import { generateOtp } from "../helpers/generateOtp.js";
+} from "../templates/emailTemplates.js"
+import { generateToken } from "../utils/generateToken.js"
+import { generateEmployeeId } from "../helpers/generateEmployeeId.js"
+import { getUploadedFilePath } from "../helpers/filePathHelper.js"
+import { generateOtp } from "../helpers/generateOtp.js"
+import mongoose from "mongoose"
 
 // =====================================================
 // ================= REGISTER USER =====================
@@ -34,8 +35,9 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     role,
     branchId,
     profileImage,
+    location,
     createdBy,
-  } = req.body ?? {};
+  } = req.body ?? {}
 
   // const uploadedProfileImage = req.file
   //   ? `/${req.file.path
@@ -43,15 +45,26 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   //       .replace(/\\/g, "/")
   //       .replace(/^\/+/, "")}`
   //   : null;
-  const uploadedProfileImage = getUploadedFilePath(req, req.file, true);
+  const uploadedProfileImage = getUploadedFilePath(req, req.file, true)
 
-  const hasBodyFields = req.body && Object.keys(req.body).length > 0;
+  const hasBodyFields = req.body && Object.keys(req.body).length > 0
 
   if (!hasBodyFields && !req.file) {
     return res.status(400).json({
       success: false,
       message: "Request body must be sent as JSON or form data",
-    });
+    })
+  }
+
+  let parsedLocation = null
+
+  if (location) {
+    try {
+      parsedLocation =
+        typeof location === "string" ? JSON.parse(location) : location
+    } catch {
+      parsedLocation = null
+    }
   }
 
   // =====================================================
@@ -63,17 +76,17 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     phone,
     password,
     role,
-  };
+  }
 
   const missingFields = Object.entries(requiredFields)
     .filter(([_, value]) => !value?.toString().trim())
-    .map(([key]) => key);
+    .map(([key]) => key)
 
   if (missingFields.length > 0) {
     return res.status(400).json({
       success: false,
       message: `${missingFields.join(", ")} required`,
-    });
+    })
   }
 
   // if (!name?.trim() || !phone?.trim() || !password?.trim() || !role) {
@@ -88,10 +101,10 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
 
   if (email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
     if (!emailRegex.test(email)) {
-      throw new Error("Please enter a valid email address");
+      throw new Error("Please enter a valid email address")
     }
   }
 
@@ -100,7 +113,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
 
   if (!/^\d{10}$/.test(phone)) {
-    throw new Error("Phone number must be 10 digits");
+    throw new Error("Phone number must be 10 digits")
   }
 
   // =====================================================
@@ -108,17 +121,17 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
 
   if (password.length < 6) {
-    throw new Error("Password must be at least 6 characters");
+    throw new Error("Password must be at least 6 characters")
   }
 
   // =====================================================
   // ================= ROLE VALIDATION ===================
   // =====================================================
 
-  const allowedRoles = Object.values(UserRole);
+  const allowedRoles = Object.values(UserRole)
 
   if (!allowedRoles.includes(role as UserRole)) {
-    throw new Error("Invalid role selected");
+    throw new Error("Invalid role selected")
   }
 
   // =====================================================
@@ -126,29 +139,28 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
 
   const branchRequiredRoles = [
-    UserRole.BRANCH_MANAGER,
-    UserRole.TECHNICIAN,
+    UserRole.ADMIN,
     UserRole.STAFF,
-    UserRole.ACCOUNTANT,
-  ];
+    // UserRole.SUPER_ADMIN,
+  ]
 
-  // if (branchRequiredRoles.includes(role as UserRole) && !branchId) {
-  //   throw new Error("Branch is required for selected role");
-  // }
+  if (branchRequiredRoles.includes(role as UserRole) && !branchId) {
+    throw new Error("Branch is required for selected role")
+  }
 
   // =====================================================
   // ============== OBJECT ID VALIDATION =================
   // =====================================================
 
-  // if (branchId && !mongoose.Types.ObjectId.isValid(branchId)) {
-  //   throw new Error("Invalid branch id");
-  // }
+  if (branchId && !mongoose.Types.ObjectId.isValid(branchId)) {
+    throw new Error("Invalid branch id")
+  }
 
   // =====================================================
   // =============== CHECK USER EXISTS ===================
   // =====================================================
 
-  const existingUser = await User.findOne({
+  const existingUser = await Users.findOne({
     $or: [
       {
         phone,
@@ -162,15 +174,15 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
           ]
         : []),
     ],
-  });
+  })
 
   if (existingUser) {
     if (existingUser.phone === phone) {
-      throw new Error("Phone number already exists");
+      throw new Error("Phone number already exists")
     }
 
     if (email && existingUser.email === email) {
-      throw new Error("Email already exists");
+      throw new Error("Email already exists")
     }
   }
 
@@ -179,12 +191,12 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // =====================================================
 
   if (role === UserRole.ADMIN) {
-    const existingAdmin = await User.findOne({
+    const existingAdmin = await Users.findOne({
       role: UserRole.ADMIN,
-    });
+    })
 
     if (existingAdmin) {
-      throw new Error("Admin already exists");
+      throw new Error("Admin already exists")
     }
   }
 
@@ -192,14 +204,14 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // ================ HASH PASSWORD ======================
   // =====================================================
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(password, 10)
 
   // =====================================================
   // ============ GENERATE EMPLOYEE ID ===================
   // =====================================================
 
   // const employeeId = `EMP-${Date.now()}`;
-  const employeeId = await generateEmployeeId();
+  const employeeId = await generateEmployeeId()
 
   // ===================
   // let isActive;
@@ -212,13 +224,13 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   // ============ GENERATE ACTIVATION TOKEN ==============
   // =====================================================
 
-  const activationToken = crypto.randomBytes(32).toString("hex");
+  const activationToken = crypto.randomBytes(32).toString("hex")
 
   // =====================================================
   // ================= CREATE USER =======================
   // =====================================================
 
-  const newUser = await User.create({
+  const newUser = await Users.create({
     name: name.trim(),
 
     email: email?.trim() || null,
@@ -236,8 +248,16 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     employeeId,
     activationToken,
 
+    location: parsedLocation
+      ? {
+          address: parsedLocation.address || "",
+          lat: parsedLocation.lat || null,
+          lng: parsedLocation.lng || null,
+        }
+      : null,
+
     // isActive,
-  });
+  })
 
   // =====================================================
   // ============= SEND REGISTRATION EMAIL ===============
@@ -248,11 +268,11 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     // ============= GENERATE ACTIVATE URL ================
     // =====================================================
 
-    const backendUrl = `${req.protocol}://${req.get("host")}`;
+    const backendUrl = `${req.protocol}://${req.get("host")}`
 
     // const activateLink = `${backendUrl}/api/auth/activate-account/${newUser._id}`;
     // const activateLink = `${backendUrl}/activate-account/${activationToken}`;
-    const activateLink = `${backendUrl}/activate-account/${activationToken}`;
+    const activateLink = `${backendUrl}/activate-account/${activationToken}`
 
     sendMail({
       emailTo: newUser.email,
@@ -268,23 +288,23 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
 
         activateLink,
       },
-    });
+    })
   }
 
   // =====================================================
   // ============ REMOVE PASSWORD FROM RESPONSE ==========
   // =====================================================
 
-  const userObject = newUser.toObject();
+  const userObject = newUser.toObject()
 
-  const { password: _password, ...userResponse } = userObject;
+  const { password: _password, ...userResponse } = userObject
 
   // =====================================================
   // ================= SUCCESS RESPONSE ==================
   // =====================================================
 
-  return successResponse(res, userResponse, "User registered successfully");
-});
+  return successResponse(res, userResponse, "User registered successfully")
+})
 
 // =====================================================
 // ==================== LOGIN USER =====================
@@ -296,7 +316,7 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
     // ================= REQUEST BODY ======================
     // =====================================================
 
-    const { phone, password } = req.body ?? {};
+    const { phone, password } = req.body ?? {}
 
     // =====================================================
     // ================= VALIDATION ========================
@@ -306,22 +326,22 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
       return res.status(400).json({
         success: false,
         message: "Phone and password are required",
-      });
+      })
     }
 
     // =====================================================
     // ================= FIND USER =========================
     // =====================================================
 
-    const user = await User.findOne({
+    const user = await Users.findOne({
       phone,
-    }).select("+password");
+    }).select("+password")
 
     if (!user) {
       return res.status(404).json({
         success: false,
         message: "User not found",
-      });
+      })
     }
 
     // =====================================================
@@ -332,29 +352,29 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
       return res.status(403).json({
         success: false,
         message: "User account is inactive",
-      });
+      })
     }
 
     // =====================================================
     // ============== PASSWORD VALIDATION ==================
     // =====================================================
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await bcrypt.compare(password, user.password)
 
     if (!isPasswordValid) {
       return res.status(400).json({
         success: false,
         message: "Invalid credentials",
-      });
+      })
     }
 
     // =====================================================
     // ================= UPDATE LAST LOGIN =================
     // =====================================================
 
-    user.lastLogin = new Date();
+    user.lastLogin = new Date()
 
-    await user.save();
+    await user.save()
 
     // =====================================================
     // ================= SEND LOGIN EMAIL ==================
@@ -373,7 +393,7 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
 
           loginTime: new Date().toLocaleString(),
         },
-      });
+      })
     }
 
     // =====================================================
@@ -384,13 +404,13 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
       id: user._id,
       role: user.role,
       branchId: user.branchId,
-    });
+    })
 
     // =====================================================
     // ================= SET COOKIE ========================
     // =====================================================
 
-    res.cookie("accessToken", token, {
+    res.cookie("auth_token", token, {
       httpOnly: true,
 
       secure: process.env.NODE_ENV === "production",
@@ -398,15 +418,15 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
       sameSite: "strict",
 
       maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    })
 
     // =====================================================
     // ============ REMOVE PASSWORD FROM RESPONSE ==========
     // =====================================================
 
-    const userObject = user.toObject();
+    const userObject = user.toObject()
 
-    const { password: _password, ...userResponse } = userObject;
+    const { password: _password, ...userResponse } = userObject
 
     // =====================================================
     // ================= SUCCESS RESPONSE ==================
@@ -419,11 +439,152 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
         token,
       },
       "User logged in successfully",
-    );
+    )
   } catch (error) {
-    return controllerHandleError(error, res);
+    return controllerHandleError(error, res)
   }
-});
+})
+
+// / =====================================================
+// ==================== LOGIN USER =====================
+// =====================================================
+
+export const superAdminLoginAccountUser = asyncHandler(
+  async (req: any, res: any) => {
+    try {
+      // =====================================================
+      // ================= REQUEST BODY ======================
+      // =====================================================
+
+      const { email, password } = req.body ?? {}
+
+      // =====================================================
+      // ================= VALIDATION ========================
+      // =====================================================
+
+      if (!email?.trim() || !password?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "email and password are required",
+        })
+      }
+
+      // =====================================================
+      // ================= FIND USER =========================
+      // =====================================================
+
+      const user = await Users.findOne({
+        email,
+      }).select("+password")
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "User not found",
+        })
+      }
+
+      // =====================================================
+      // =============== USER ACTIVE CHECK ===================
+      // =====================================================
+
+      if (!user.isActive) {
+        return res.status(403).json({
+          success: false,
+          message: "User account is inactive",
+        })
+      }
+
+      // =====================================================
+      // ============== PASSWORD VALIDATION ==================
+      // =====================================================
+
+      const isPasswordValid = await bcrypt.compare(password, user.password)
+
+      if (!isPasswordValid) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid credentials",
+        })
+      }
+
+      // =====================================================
+      // ================= UPDATE LAST LOGIN =================
+      // =====================================================
+
+      user.lastLogin = new Date()
+
+      await user.save()
+
+      // =====================================================
+      // ================= SEND LOGIN EMAIL ==================
+      // =====================================================
+
+      if (user.email) {
+        sendMail({
+          emailTo: user.email,
+
+          subject: "Login Successful",
+
+          template: loginSuccessTemplate,
+
+          data: {
+            name: user.name,
+
+            loginTime: new Date().toLocaleString(),
+          },
+        })
+      }
+
+      // =====================================================
+      // ================= CREATE JWT TOKEN ==================
+      // =====================================================
+
+      const token = await generateToken({
+        id: user._id,
+        role: user.role,
+        branchId: user.branchId,
+      })
+
+      // =====================================================
+      // ================= SET COOKIE ========================
+      // =====================================================
+
+      res.cookie("auth_token", token, {
+        httpOnly: true,
+
+        secure: process.env.NODE_ENV === "production",
+
+        sameSite: "strict",
+
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+      })
+
+      // =====================================================
+      // ============ REMOVE PASSWORD FROM RESPONSE ==========
+      // =====================================================
+
+      const userObject = user.toObject()
+
+      const { password: _password, __v, _id, ...userResponse } = userObject
+
+      // =====================================================
+      // ================= SUCCESS RESPONSE ==================
+      // =====================================================
+
+      return successResponse(
+        res,
+        {
+          user: userResponse,
+          token,
+        },
+        "User logged in successfully",
+      )
+    } catch (error) {
+      return controllerHandleError(error, res)
+    }
+  },
+)
 
 // =====================================================
 // =============== ACTIVATE ACCOUNT ====================
@@ -440,7 +601,7 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
 //   // ================= FIND USER =========================
 //   // =====================================================
 
-//   const user = await User.findById(userId);
+//   const user = await Users.findById(userId);
 
 //   if (!user) {
 //     return res.render("activation-error", {
@@ -486,15 +647,15 @@ export const activateAccount = asyncHandler(async (req: any, res: any) => {
   // ================= PARAMS ============================
   // =====================================================
 
-  const { token } = req.params;
+  const { token } = req.params
 
   // =====================================================
   // ================= FIND USER =========================
   // =====================================================
 
-  const user = await User.findOne({
+  const user = await Users.findOne({
     activationToken: token,
-  });
+  })
 
   // =====================================================
   // ================= USER NOT FOUND ===================
@@ -504,7 +665,7 @@ export const activateAccount = asyncHandler(async (req: any, res: any) => {
     return res.status(404).json({
       success: false,
       message: "Invalid activation link",
-    });
+    })
   }
 
   // =====================================================
@@ -516,16 +677,17 @@ export const activateAccount = asyncHandler(async (req: any, res: any) => {
       success: true,
       alreadyActive: true,
       message: "Account already activated",
-    });
+    })
   }
 
   // =====================================================
   // ================ ACTIVATE USER =====================
   // =====================================================
 
-  user.isActive = true;
+  user.isActive = true
+  user.status = "ACTIVATED"
 
-  await user.save();
+  await user.save()
 
   // =====================================================
   // ================= SUCCESS RESPONSE =================
@@ -539,23 +701,23 @@ export const activateAccount = asyncHandler(async (req: any, res: any) => {
     user: {
       name: user.name,
     },
-  });
-});
+  })
+})
 
 export const getActivationStatus = asyncHandler(async (req: any, res: any) => {
   // =====================================================
   // ================= PARAMS ============================
   // =====================================================
 
-  const { token } = req.params;
+  const { token } = req.params
 
   // =====================================================
   // ================= FIND USER =========================
   // =====================================================
 
-  const user = await User.findOne({
+  const user = await Users.findOne({
     activationToken: token,
-  });
+  })
 
   // =====================================================
   // ================= USER NOT FOUND ====================
@@ -565,8 +727,12 @@ export const getActivationStatus = asyncHandler(async (req: any, res: any) => {
     return res.status(404).json({
       success: false,
       message: "Invalid activation link",
-    });
+    })
   }
+
+  user.status = "PENDING"
+
+  await user.save()
 
   // =====================================================
   // ================= RETURN STATUS =====================
@@ -579,43 +745,43 @@ export const getActivationStatus = asyncHandler(async (req: any, res: any) => {
       isActive: user.isActive,
       name: user.name,
     },
-  });
-});
+  })
+})
 
 // =====================================================
 // ============== FORGOT PASSWORD ======================
 // =====================================================
 
 export const forgotPassword = asyncHandler(async (req: any, res: any) => {
-  const { email } = req.body ?? {};
+  const { email } = req.body ?? {}
 
   if (!email?.trim()) {
-    throw new Error("Email required");
+    throw new Error("Email required")
   }
 
-  const user = await User.findOne({
+  const user = await Users.findOne({
     email: email.trim().toLowerCase(),
-  });
+  })
 
   if (!user) {
-    throw new Error("User not found");
+    throw new Error("User not found")
   }
 
   // =====================================================
   // ================= GENERATE OTP ======================
   // =====================================================
 
-  const otp = generateOtp();
+  const otp = generateOtp()
 
   // =====================================================
   // ================= SAVE OTP ==========================
   // =====================================================
 
-  user.forgotPasswordOtp = otp;
+  user.forgotPasswordOtp = otp
 
-  user.forgotPasswordOtpExpiry = new Date(Date.now() + 10 * 60 * 1000);
+  user.forgotPasswordOtpExpiry = new Date(Date.now() + 10 * 60 * 1000)
 
-  await user.save();
+  await user.save()
 
   // =====================================================
   // ================= SEND EMAIL ========================
@@ -632,10 +798,10 @@ export const forgotPassword = asyncHandler(async (req: any, res: any) => {
       name: user.name,
       otp,
     },
-  });
+  })
 
-  return successResponse(res, null, "OTP sent to email");
-});
+  return successResponse(res, null, "OTP sent to email")
+})
 
 // =====================================================
 // ===== VERIFY OTP AND RESET PASSWORD =================
@@ -643,7 +809,7 @@ export const forgotPassword = asyncHandler(async (req: any, res: any) => {
 
 export const verifyForgotPasswordOtp = asyncHandler(
   async (req: any, res: any) => {
-    const { email, otp, password } = req.body ?? {};
+    const { email, otp, password } = req.body ?? {}
 
     // =====================================================
     // ================= VALIDATION ========================
@@ -653,30 +819,30 @@ export const verifyForgotPasswordOtp = asyncHandler(
       email,
       otp,
       password,
-    };
+    }
 
     const missingFields = Object.entries(requiredFields)
       .filter(([_, value]) => !value?.toString().trim())
-      .map(([key]) => key);
+      .map(([key]) => key)
 
     if (missingFields.length > 0) {
-      throw new Error(`${missingFields.join(", ")} required`);
+      throw new Error(`${missingFields.join(", ")} required`)
     }
 
     if (password.length < 6) {
-      throw new Error("Password must be at least 6 characters");
+      throw new Error("Password must be at least 6 characters")
     }
 
     // =====================================================
     // ================= FIND USER =========================
     // =====================================================
 
-    const user = await User.findOne({
+    const user = await Users.findOne({
       email: email.trim().toLowerCase(),
-    }).select("+password");
+    }).select("+password")
 
     if (!user) {
-      throw new Error("User not found");
+      throw new Error("User not found")
     }
 
     // =====================================================
@@ -684,7 +850,7 @@ export const verifyForgotPasswordOtp = asyncHandler(
     // =====================================================
 
     if (user.forgotPasswordOtp !== otp) {
-      throw new Error("Invalid OTP");
+      throw new Error("Invalid OTP")
     }
 
     // =====================================================
@@ -695,64 +861,64 @@ export const verifyForgotPasswordOtp = asyncHandler(
       !user.forgotPasswordOtpExpiry ||
       new Date() > user.forgotPasswordOtpExpiry
     ) {
-      throw new Error("OTP expired");
+      throw new Error("OTP expired")
     }
 
     // =====================================================
     // ================= HASH PASSWORD =====================
     // =====================================================
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password, 10)
 
     // =====================================================
     // ================= UPDATE USER =======================
     // =====================================================
 
-    user.password = hashedPassword;
+    user.password = hashedPassword
 
-    user.forgotPasswordOtp = undefined;
+    user.forgotPasswordOtp = undefined
 
-    user.forgotPasswordOtpExpiry = undefined;
+    user.forgotPasswordOtpExpiry = undefined
 
-    await user.save();
+    await user.save()
 
-    return successResponse(res, null, "Password updated successfully");
+    return successResponse(res, null, "Password updated successfully")
   },
-);
-
+)
 
 // =====================================================
 // ==================== LOGOUT USER ====================
 // =====================================================
 
-export const logoutUser = asyncHandler(
-  async (req: any, res: any) => {
-    try {
-      // ==========================================
-      // ============ CLEAR COOKIE ================
-      // ==========================================
+export const logoutUser = asyncHandler(async (req: any, res: any) => {
+  try {
+    // ==========================================
+    // ============ CLEAR COOKIE ================
+    // ==========================================
+    console.log("logout")
 
-      res.clearCookie("accessToken", {
-        httpOnly: true,
-        secure:
-          process.env.NODE_ENV === "production",
-        sameSite: "strict",
-      });
+    res.cookie("auth_token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      expires: new Date(0),
+    })
 
-      // ==========================================
-      // ========= SUCCESS RESPONSE ===============
-      // ==========================================
+    res.clearCookie("connect.sid", {
+      path: "/",
+      domain: process.env.COOKIE_DOMAIN,
+      secure: process.env.NODE_ENV === "production",
+      // httpOnly: true,
+      sameSite: "strict",
+    })
 
-      return successResponse(
-        res,
-        null,
-        "User logged out successfully",
-      );
-    } catch (error) {
-      return controllerHandleError(
-        error,
-        res,
-      );
-    }
-  },
-);
+    // ==========================================
+    // ========= SUCCESS RESPONSE ===============
+    // ==========================================
+
+    return successResponse(res, null, "User logged out successfully")
+  } catch (error) {
+    return controllerHandleError(error, res)
+  }
+})

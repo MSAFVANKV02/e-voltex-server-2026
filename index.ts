@@ -1,76 +1,108 @@
-import express, { Request, Response, NextFunction } from "express";
+import express, { Request, Response, NextFunction } from "express"
 
-import cors from "cors";
-import dotenv from "dotenv";
-import cookieParser from "cookie-parser";
-import bodyParser from "body-parser";
-import dns from "dns";
-import path from "path";
-import ejs from "ejs";
+import cors from "cors"
+import dotenv from "dotenv"
+import cookieParser from "cookie-parser"
+import bodyParser from "body-parser"
+import dns from "dns"
+import path from "path"
+import ejs from "ejs"
 
-import connectDB from "./connection/mongoDb.js";
+import connectDB from "./connection/mongoDb.js"
 
-import authRouter from "./routes/authRoute.js";
-import uploadRouter from "./routes/uploadRoute.js";
-import attendanceRoute from "./routes/attendanceRoute.js";
-import settingsRoute from "./routes/settingsRoute.js";
+import authRouter from "./routes/authRoute.js"
+import uploadRouter from "./routes/uploadRoute.js"
+import attendanceRoute from "./routes/attendanceRoute.js"
+import settingsRoute from "./routes/settingsRoute.js"
 import branchRoute from "./routes/branchRoute.js"
+import userRouter from "./routes/userRouter.js"
 
-
-
-import { controllerHandleError } from "./errors/controllerErrorHandler.js";
-import { activateAccount } from "./Controllers/authController.js";
+import { controllerHandleError } from "./errors/controllerErrorHandler.js"
+import { activateAccount } from "./Controllers/authController.js"
 
 // =====================================================
 // ================= ENV CONFIG ========================
 // =====================================================
 
-dotenv.config();
+dotenv.config()
 
 // =====================================================
 // ================= APP CONFIG ========================
 // =====================================================
 
-const app = express();
+const app = express()
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 8000
 
 // =====================================================
 // ================= MIDDLEWARES =======================
 // =====================================================
 
-app.use(cookieParser());
+app.use(cookieParser())
+
+// ==== origins setups ======
+// app.use(
+//   cors({
+//     origin: true,
+//     credentials: true,
+//   }),
+// );
+const baseOrigins = ["http://localhost:3000", "http://localhost:3001"]
+
+// Parse env origins (if any)
+const extraOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",")
+      .map((o) => o.trim())
+      .filter(Boolean)
+  : []
+
+// Merge base + extra (no duplicates)
+const allowedOrigins = Array.from(new Set([...baseOrigins, ...extraOrigins]))
+// console.log(allowedOrigins.co,'extraOrigins');
 
 app.use(
   cors({
-    origin: true,
+    origin: (origin, callback) => {
+      // console.log("Allowed origins:", allowedOrigins);
+      // console.log("🔥 Incoming CORS request from:", origin);
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true)
+      } else {
+        console.log("❌ Blocked Origin:", origin)
+        callback(new Error("Not allowed by CORS"))
+      }
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    // allowedHeaders: "*",
+    allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-domain"],
+
     credentials: true,
   }),
-);
+)
 
 app.use(
   express.urlencoded({
     extended: true,
   }),
-);
+)
 
-app.use(express.json());
+app.use(express.json())
 
-app.use(bodyParser.json());
+app.use(bodyParser.json())
 
 // =====================================================
 // ================= STATIC FILES ======================
 // =====================================================
 
-app.use("/public", express.static(path.join(process.cwd(), "public")));
+app.use("/public", express.static(path.join(process.cwd(), "public")))
 
 // =====================================================
 // ================= EJS CONFIG ========================
 // =====================================================
 
-app.set("view engine", "ejs");
+app.set("view engine", "ejs")
 
-app.set("views", path.join(process.cwd(), "views"));
+app.set("views", path.join(process.cwd(), "views"))
 
 // =====================================================
 // ================= INTERNET CHECK ====================
@@ -82,12 +114,12 @@ const checkInternet = (req: Request, res: Response, next: NextFunction) => {
       return res.status(503).json({
         success: false,
         message: "No internet connection",
-      });
+      })
     }
 
-    next();
-  });
-};
+    next()
+  })
+}
 
 // app.use(checkInternet);
 
@@ -96,13 +128,13 @@ const checkInternet = (req: Request, res: Response, next: NextFunction) => {
 // =====================================================
 
 app.get("/", (req, res) => {
-  console.log("API HIT");
+  console.log("API HIT")
 
   res.json({
     success: true,
     message: "Server working",
-  });
-});
+  })
+})
 // =====================================================
 // ============ PUBLIC ACTIVATE PAGE ===================
 // =====================================================
@@ -125,24 +157,26 @@ app.get("/", (req, res) => {
 // });
 
 app.get("/activate-account/:token", (req: Request, res: Response) => {
-  const { token } = req.params;
+  const { token } = req.params
 
   return res.render("activation-page", {
     token,
     loginUrl: process.env.FRONTEND_URL,
-  });
-});
+  })
+})
 
-app.use("/api/auth", authRouter);
+app.use("/api/auth", authRouter)
 
-app.use("/api/auth/attendance", attendanceRoute);
+app.use("/api/auth/attendance", attendanceRoute)
 
-app.use("/api/settings", settingsRoute);
+app.use("/api/settings", settingsRoute)
 
-app.use("/api/brand", branchRoute);
+app.use("/api/branch", branchRoute)
 
-app.use("/api/upload", uploadRouter);
+app.use("/api/upload", uploadRouter)
 
+app.use("/api/users", userRouter)
+// userRouter
 // =====================================================
 // ================= ERROR HANDLER =====================
 // =====================================================
@@ -151,33 +185,33 @@ app.use("/api/upload", uploadRouter);
 //   controllerHandleError(err, res);
 // });
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-  console.log("ERROR MIDDLEWARE:", err);
+  console.log("ERROR MIDDLEWARE:", err)
 
-  controllerHandleError(err, res);
-});
+  controllerHandleError(err, res)
+})
 
 // =====================================================
 // ================= SERVER START ======================
 // =====================================================
 
 const server = app.listen(PORT, () => {
-  console.log(`🚀 Server running at http://localhost:${PORT}`);
-});
+  console.log(`🚀 Server running at http://localhost:${PORT}`)
+})
 
 // =====================================================
 // ================= UNHANDLED ERRORS ==================
 // =====================================================
 
 process.on("unhandledRejection", (error: any) => {
-  console.log(`Error: ${error.message}`);
+  console.log(`Error: ${error.message}`)
 
   server.close(() => {
-    process.exit(1);
-  });
-});
+    process.exit(1)
+  })
+})
 
 // =====================================================
 // ================= DATABASE ==========================
 // =====================================================
 
-connectDB();
+connectDB()

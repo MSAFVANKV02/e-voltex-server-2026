@@ -8,6 +8,7 @@ import {
   registerAccountUser,
   verifyForgotPasswordOtp,
   logoutUser,
+  superAdminLoginAccountUser,
 } from "../Controllers/authController.js";
 import { upload, uploadByCategory } from "../middlewares/multerUpload.js";
 
@@ -31,6 +32,7 @@ router.post("/register", uploadByCategory("profileImage"), registerAccountUser);
 // =====================================================
 
 router.post("/login", loginAccountUser);
+router.post("/admin/login", superAdminLoginAccountUser);
 
 router.post("/forgot-password", forgotPassword);
 

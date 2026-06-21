@@ -1,14 +1,24 @@
-import express from "express";
-import { createBranch, updateBranch } from "../Controllers/branchController.js";
+import express from "express"
+import {
+  createBranch,
+  getAllBranchesForAdmin,
+  getBranchesById,
+  updateBranch,
+} from "../Controllers/branch/branchController.js"
+import { adminMiddleware } from "../middlewares/authMiddleWare.js"
 
-const router = express.Router();
+const router = express.Router()
 
 // =====================================================
 // ================= ATTENDANCE ========================
 // =====================================================
 
-router.post("/create-branch", createBranch);
+router.post("/create-branch", adminMiddleware, createBranch)
 
-router.put("/update-branch/:branchId", updateBranch);
+router.put("/update-branch/:branchId", adminMiddleware, updateBranch)
 
-export default router;
+router.get("/all", adminMiddleware, getAllBranchesForAdmin)
+
+router.get("/:id", adminMiddleware, getBranchesById)
+
+export default router

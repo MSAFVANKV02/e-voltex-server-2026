@@ -1,40 +1,55 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema, Document } from "mongoose"
 
 export enum UserRole {
-  ADMIN = "admin",
-  BRANCH_MANAGER = "branch_manager",
-  TECHNICIAN = "technician",
-  ACCOUNTANT = "accountant",
-  STAFF = "staff",
+  ADMIN = "ADMIN",
+  SUPER_ADMIN = "SUPER_ADMIN",
+  STAFF = "STAFF",
+}
+
+export enum UserSubRole {
+  BRANCH_MANAGER = "BRANCH_MANAGER",
+  TECHNICIAN = "TECHNICIAN",
+  ACCOUNTANT = "ACCOUNTANT",
+  CLIENT = "CLIENT",
 }
 
 export interface IUser extends Document {
-  name: string;
-  email?: string;
-  phone: string;
-  password: string;
+  name: string
+  email?: string
+  phone: string
+  password: string
+  bloodType: "A+" | "A-" | "AB+" | "AB-" | "O+" | "O-" | "B+" | "B-"
 
-  role: UserRole;
+  role: UserRole
+  subRole: UserSubRole
 
-  employeeId: string;
+  employeeId: string
 
-  branchId?: mongoose.Types.ObjectId;
+  branchId?: mongoose.Types.ObjectId
 
-  profileImage?: string;
+  profileImage?: string
 
-  isActive: boolean;
+  location?: {
+    address: string
+    lat: number
+    lng: number
+  }
 
-  lastLogin?: Date;
+  isActive: boolean
 
-  createdBy?: mongoose.Types.ObjectId;
+  status: "CREATED" | "PENDING" | "ACTIVATED" | "CANCELED"
 
-  activationToken?: string;
+  lastLogin?: Date
 
-  forgotPasswordOtp?: string;
-  forgotPasswordOtpExpiry?: Date;
+  createdBy?: mongoose.Types.ObjectId
 
-  createdAt: Date;
-  updatedAt: Date;
+  activationToken?: string
+
+  forgotPasswordOtp?: string
+  forgotPasswordOtpExpiry?: Date
+
+  createdAt: Date
+  updatedAt: Date
 }
 
 const UserSchema = new Schema<IUser>(
@@ -75,6 +90,21 @@ const UserSchema = new Schema<IUser>(
       required: true,
     },
 
+    location: {
+      address: {
+        type: String,
+        trim: true,
+      },
+
+      lat: {
+        type: Number,
+      },
+
+      lng: {
+        type: Number,
+      },
+    },
+
     branchId: {
       type: Schema.Types.ObjectId,
       ref: "Branch",
@@ -87,6 +117,17 @@ const UserSchema = new Schema<IUser>(
     isActive: {
       type: Boolean,
       default: false,
+    },
+
+    status: {
+      type: String,
+      enum: ["CREATED", "PENDING", "ACTIVATED", "CANCELED"],
+      default: "CREATED",
+    },
+
+    bloodType: {
+      type: String,
+      enum: ["A+", "A-", "AB+", "AB-", "O+", "O-", "B+", "B-"],
     },
 
     lastLogin: {
@@ -112,6 +153,6 @@ const UserSchema = new Schema<IUser>(
   {
     timestamps: true,
   },
-);
+)
 
-export default mongoose.model<IUser>("User", UserSchema);
+export const Users = mongoose.model<IUser>("User", UserSchema)

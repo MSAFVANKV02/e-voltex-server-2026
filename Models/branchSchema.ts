@@ -1,80 +1,69 @@
-import mongoose, {
-  Schema,
-  Document,
-} from "mongoose";
+import mongoose, { Schema, Document } from "mongoose"
 
 // =====================================================
 // ================= BRANCH MODEL ======================
 // =====================================================
 
-export interface IBranch
-  extends Document {
-  branchName: string;
+export interface IBranch extends Document {
+  branchName: string
 
-  managerId?: mongoose.Types.ObjectId;
+  managerId?: mongoose.Types.ObjectId
 
-  address?: string;
+  locationEnabled: boolean
 
-  locationEnabled: boolean;
-
-  attendanceRadius: number;
+  attendanceRadius: number
 
   location: {
-    latitude: number;
-    longitude: number;
-  };
+    address: string
+    lat: number
+    lng: number
+  }
 
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Date
+  updatedAt: Date
 }
 
-const BranchSchema =
-  new Schema<IBranch>(
-    {
-      branchName: {
+const BranchSchema = new Schema<IBranch>(
+  {
+    branchName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    managerId: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    locationEnabled: {
+      type: Boolean,
+      default: true,
+    },
+
+    attendanceRadius: {
+      type: Number,
+      default: 100,
+    },
+
+    location: {
+      address: {
         type: String,
-        required: true,
         trim: true,
       },
 
-      managerId: {
-        type:
-          Schema.Types.ObjectId,
-        ref: "User",
-      },
-
-      address: {
-        type: String,
-      },
-
-      locationEnabled: {
-        type: Boolean,
-        default: true,
-      },
-
-      attendanceRadius: {
+      lat: {
         type: Number,
-        default: 100,
       },
 
-      location: {
-        latitude: {
-          type: Number,
-          required: true,
-        },
-
-        longitude: {
-          type: Number,
-          required: true,
-        },
+      lng: {
+        type: Number,
       },
     },
-    {
-      timestamps: true,
-    },
-  );
+  },
+  {
+    timestamps: true,
+  },
+)
 
-export default mongoose.model<IBranch>(
-  "Branch",
-  BranchSchema,
-);
+export const Branch = mongoose.model<IBranch>("Branch", BranchSchema)
