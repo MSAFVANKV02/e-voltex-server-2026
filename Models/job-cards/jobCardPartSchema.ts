@@ -1,0 +1,94 @@
+import mongoose, { Schema, Document } from "mongoose"
+import { PartApprovalStatus } from "./jobCardEnums.js"
+
+export interface IJobCardPart extends Document {
+  jobCard: mongoose.Types.ObjectId
+  partName: string
+  partNumber?: string
+  category?: string
+  quantity: number
+  unitPrice: number
+  totalPrice: number
+  isWarrantyPart: boolean
+  approvalStatus: PartApprovalStatus
+  addedBy?: mongoose.Types.ObjectId
+  addedAt: Date
+  createdAt: Date
+  updatedAt: Date
+}
+
+const JobCardPartSchema = new Schema<IJobCardPart>(
+  {
+    jobCard: {
+      type: Schema.Types.ObjectId,
+      ref: "JobCard",
+      required: true,
+      index: true,
+    },
+
+    partName: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    partNumber: {
+      type: String,
+      trim: true,
+    },
+
+    category: {
+      type: String,
+      trim: true,
+    },
+
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+
+    unitPrice: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    totalPrice: {
+      type: Number,
+      required: true,
+      min: 0,
+    },
+
+    isWarrantyPart: {
+      type: Boolean,
+      default: false,
+    },
+
+    approvalStatus: {
+      type: String,
+      enum: Object.values(PartApprovalStatus),
+      default: PartApprovalStatus.PENDING,
+    },
+
+    addedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    addedAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  {
+    timestamps: true,
+  },
+)
+
+JobCardPartSchema.index({ jobCard: 1, approvalStatus: 1 })
+
+export const JobCardPart = mongoose.model<IJobCardPart>(
+  "JobCardPart",
+  JobCardPartSchema,
+)

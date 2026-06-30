@@ -10,7 +10,7 @@ import { adminMiddleware } from "../middlewares/authMiddleWare.js"
 const router = express.Router()
 
 // =====================================================
-// ================= ATTENDANCE ========================
+// ================= BRANCH CREATION ===================
 // =====================================================
 
 router.post("/create-branch", adminMiddleware, createBranch)
