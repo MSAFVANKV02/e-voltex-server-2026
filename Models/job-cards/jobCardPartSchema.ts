@@ -1,8 +1,13 @@
 import mongoose, { Schema, Document } from "mongoose"
-import { PartApprovalStatus } from "./jobCardEnums.js"
+import {
+  PartApprovalStatus,
+  PartAvailabilityStatus,
+} from "./jobCardEnums.js"
 
 export interface IJobCardPart extends Document {
   jobCard: mongoose.Types.ObjectId
+  issueTitle?: string
+  issueDescription?: string
   partName: string
   partNumber?: string
   category?: string
@@ -11,6 +16,8 @@ export interface IJobCardPart extends Document {
   totalPrice: number
   isWarrantyPart: boolean
   approvalStatus: PartApprovalStatus
+  availabilityStatus: PartAvailabilityStatus
+  pushedReason?: string
   addedBy?: mongoose.Types.ObjectId
   addedAt: Date
   createdAt: Date
@@ -24,6 +31,16 @@ const JobCardPartSchema = new Schema<IJobCardPart>(
       ref: "JobCard",
       required: true,
       index: true,
+    },
+
+    issueTitle: {
+      type: String,
+      trim: true,
+    },
+
+    issueDescription: {
+      type: String,
+      trim: true,
     },
 
     partName: {
@@ -71,6 +88,17 @@ const JobCardPartSchema = new Schema<IJobCardPart>(
       default: PartApprovalStatus.PENDING,
     },
 
+    availabilityStatus: {
+      type: String,
+      enum: Object.values(PartAvailabilityStatus),
+      default: PartAvailabilityStatus.AVAILABLE,
+    },
+
+    pushedReason: {
+      type: String,
+      trim: true,
+    },
+
     addedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -86,7 +114,16 @@ const JobCardPartSchema = new Schema<IJobCardPart>(
   },
 )
 
+JobCardPartSchema.pre("validate", function () {
+  const part = this as IJobCardPart
+
+  part.quantity = Number(part.quantity) || 1
+  part.unitPrice = Number(part.unitPrice) || 0
+  part.totalPrice = part.quantity * part.unitPrice
+})
+
 JobCardPartSchema.index({ jobCard: 1, approvalStatus: 1 })
+JobCardPartSchema.index({ jobCard: 1, availabilityStatus: 1 })
 
 export const JobCardPart = mongoose.model<IJobCardPart>(
   "JobCardPart",

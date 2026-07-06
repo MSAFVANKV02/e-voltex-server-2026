@@ -3,10 +3,14 @@ import { JobCardWorkStatus } from "./jobCardEnums.js"
 
 export interface IJobCardStatusHistory extends Document {
   jobCard: mongoose.Types.ObjectId
+  previousStatus?: JobCardWorkStatus
   status: JobCardWorkStatus
   updatedBy: mongoose.Types.ObjectId
+  previousWorker?: mongoose.Types.ObjectId
+  currentWorker?: mongoose.Types.ObjectId
   statusUpdatedAt: Date
   remarks?: string
+  reason?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -26,10 +30,25 @@ const JobCardStatusHistorySchema = new Schema<IJobCardStatusHistory>(
       required: true,
     },
 
+    previousStatus: {
+      type: String,
+      enum: Object.values(JobCardWorkStatus),
+    },
+
     updatedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
       required: true,
+    },
+
+    previousWorker: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    currentWorker: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
     },
 
     statusUpdatedAt: {
@@ -38,6 +57,11 @@ const JobCardStatusHistorySchema = new Schema<IJobCardStatusHistory>(
     },
 
     remarks: {
+      type: String,
+      trim: true,
+    },
+
+    reason: {
       type: String,
       trim: true,
     },

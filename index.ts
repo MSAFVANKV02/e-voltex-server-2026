@@ -16,6 +16,7 @@ import attendanceRoute from "./routes/attendanceRoute.js"
 import settingsRoute from "./routes/settingsRoute.js"
 import branchRoute from "./routes/branchRoute.js"
 import userRouter from "./routes/userRouter.js"
+import jobCardCreationRoute from "./routes/jobCardCreationRoute.js"
 
 import { controllerHandleError } from "./errors/controllerErrorHandler.js"
 import { activateAccount } from "./Controllers/authController.js"
@@ -176,6 +177,8 @@ app.use("/api/branch", branchRoute)
 app.use("/api/upload", uploadRouter)
 
 app.use("/api/users", userRouter)
+
+app.use("/api/job-cards", jobCardCreationRoute)
 // userRouter
 // =====================================================
 // ================= ERROR HANDLER =====================

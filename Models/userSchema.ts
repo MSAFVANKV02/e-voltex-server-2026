@@ -35,6 +35,15 @@ export interface IUser extends Document {
     lng: number
   }
 
+  notifications?: {
+    isOn: boolean
+    preferences: {
+      sms: boolean
+      push: boolean
+      email: boolean
+    }
+  }
+
   isActive: boolean
 
   status: "CREATED" | "PENDING" | "ACTIVATED" | "CANCELED"
@@ -52,6 +61,15 @@ export interface IUser extends Document {
   updatedAt: Date
 }
 
+const notificationsSchema = new mongoose.Schema({
+  isOn: { type: Boolean, default: true },
+  preferences: {
+    sms: { type: Boolean, default: true },
+    email: { type: Boolean, default: true },
+    push: { type: Boolean, default: true },
+  },
+})
+
 const UserSchema = new Schema<IUser>(
   {
     name: {
@@ -65,6 +83,8 @@ const UserSchema = new Schema<IUser>(
       lowercase: true,
       trim: true,
     },
+
+    notifications: notificationsSchema,
 
     phone: {
       type: String,

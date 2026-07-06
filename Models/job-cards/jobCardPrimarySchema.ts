@@ -1,7 +1,14 @@
 import mongoose, { Schema, Document } from "mongoose"
 import { JobCardWorkStatus } from "./jobCardEnums.js"
 
-export { JobCardWorkStatus, JobCardPriority, ComplaintStatus, PartApprovalStatus } from "./jobCardEnums.js"
+export {
+  DiscountType,
+  JobCardWorkStatus,
+  JobCardPriority,
+  ComplaintStatus,
+  PartApprovalStatus,
+  PartAvailabilityStatus,
+} from "./jobCardEnums.js"
 
 export interface IJobCard extends Document {
   jobCardId: string

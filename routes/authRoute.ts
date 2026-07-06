@@ -1,4 +1,4 @@
-import express from "express";
+import express from "express"
 
 import {
   activateAccount,
@@ -9,10 +9,10 @@ import {
   verifyForgotPasswordOtp,
   logoutUser,
   superAdminLoginAccountUser,
-} from "../Controllers/authController.js";
-import { upload, uploadByCategory } from "../middlewares/multerUpload.js";
+} from "../Controllers/authController.js"
+import { upload, uploadByCategory } from "../middlewares/multerUpload.js"
 
-const router = express.Router();
+const router = express.Router()
 
 // =====================================================
 // ================= REGISTER ==========================
@@ -25,23 +25,23 @@ const router = express.Router();
 
 //   registerAccountUser,
 // );
-router.post("/register", uploadByCategory("profileImage"), registerAccountUser);
+router.post("/register", uploadByCategory("profileImage"), registerAccountUser)
 
 // =====================================================
 // ================= LOGIN =============================
 // =====================================================
 
-router.post("/login", loginAccountUser);
-router.post("/admin/login", superAdminLoginAccountUser);
+router.post("/login", loginAccountUser)
+router.post("/admin/login", superAdminLoginAccountUser)
 
-router.post("/forgot-password", forgotPassword);
+router.post("/forgot-password", forgotPassword)
 
-router.post("/verify-forgot-password-otp", verifyForgotPasswordOtp);
+router.post("/verify-forgot-password-otp", verifyForgotPasswordOtp)
 
-router.post("/logout", logoutUser);
+router.post("/logout", logoutUser)
 
 // router.get("/activate-account/:userId", activateAccount);
-router.post("/activate-account/:token", activateAccount);
-router.get("/activate-account/:token", getActivationStatus);
+router.post("/activate-account/:token", activateAccount)
+router.get("/activate-account/:token", getActivationStatus)
 
-export default router;
+export default router
