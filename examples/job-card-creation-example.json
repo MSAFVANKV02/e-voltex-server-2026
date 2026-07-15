@@ -1,0 +1,291 @@
+{
+  "title": "Job Card Creation Example",
+  "baseRoute": "/api/job-cards",
+  "idsUsedInExample": {
+    "loggedInUserId": "64f7a1b2c3d4e5f678901001",
+    "registeredUser": "64f7a1b2c3d4e5f678901002",
+    "assignedTechnician": "64f7a1b2c3d4e5f678901003",
+    "branchId": "64f7a1b2c3d4e5f678901004",
+    "jobCardId": "64f7a1b2c3d4e5f678901010"
+  },
+  "createJobCardRequest": {
+    "method": "POST",
+    "url": "/api/job-cards/create",
+    "body": {
+      "userId": "64f7a1b2c3d4e5f678901001",
+      "registeredUser": "64f7a1b2c3d4e5f678901002",
+      "assignTo": "64f7a1b2c3d4e5f678901003",
+      "branchId": "64f7a1b2c3d4e5f678901004",
+      "customerNotes": "Customer reports low pickup and charger heating.",
+      "internalNotes": "Check controller, battery health, and charger output.",
+      "images": ["/public/others/job-card-front.jpg"],
+      "vehicleDetails": {
+        "registrationNumber": "KL07EV1234",
+        "vinNumber": "EVVIN20260012345",
+        "vehicleType": "SCOOTER",
+        "make": "Evoltex",
+        "vehicleModel": "EVX One",
+        "variant": "Long Range",
+        "color": "White",
+        "batteryNumber": "BAT-98231",
+        "motorNumber": "MTR-45678",
+        "chargerNumber": "CHR-11223",
+        "controllerNumber": "CTRL-77889",
+        "odometerReading": 8420,
+        "batterySocPercent": 42,
+        "warrantyStatus": "IN_WARRANTY"
+      },
+      "complaints": [
+        {
+          "title": "Low pickup",
+          "description": "Vehicle acceleration is weak after 30 km ride.",
+          "reportedBy": "CUSTOMER",
+          "status": "OPEN"
+        }
+      ],
+      "serviceInfo": {
+        "serviceType": "REPAIR",
+        "priority": "HIGH",
+        "estimatedDeliveryDate": "2026-07-14T10:00:00.000Z",
+        "promisedDeliveryDate": "2026-07-15T10:00:00.000Z",
+        "technicianId": "64f7a1b2c3d4e5f678901003",
+        "advisorId": "64f7a1b2c3d4e5f678901001",
+        "bayNumber": "B2"
+      },
+      "batteryHealth": {
+        "batterySocPercent": 42,
+        "batterySohPercent": 87,
+        "voltage": 52.4,
+        "current": 8.2,
+        "cellImbalanceMv": 18,
+        "bmsErrorCodes": ["BMS_TEMP_WARN"],
+        "chargerOutputVoltage": 58.4,
+        "remarks": "Battery usable, charger heating needs inspection."
+      }
+    }
+  },
+  "afterCreateAddDataRequests": {
+    "addComplaint": {
+      "method": "POST",
+      "url": "/api/job-cards/64f7a1b2c3d4e5f678901010/complaints",
+      "body": {
+        "title": "Charger heats up",
+        "description": "Charger becomes very hot within 20 minutes.",
+        "reportedBy": "CUSTOMER",
+        "status": "OPEN"
+      }
+    },
+    "addPart": {
+      "method": "POST",
+      "url": "/api/job-cards/64f7a1b2c3d4e5f678901010/parts",
+      "body": {
+        "userId": "64f7a1b2c3d4e5f678901001",
+        "issueTitle": "Charger heating",
+        "issueDescription": "Replace charger fan assembly.",
+        "partName": "Charger Cooling Fan",
+        "partNumber": "EVX-CHF-001",
+        "category": "Charger",
+        "quantity": 1,
+        "unitPrice": 1250,
+        "isWarrantyPart": true,
+        "approvalStatus": "APPROVED",
+        "availabilityStatus": "AVAILABLE"
+      }
+    },
+    "addLabour": {
+      "method": "POST",
+      "url": "/api/job-cards/64f7a1b2c3d4e5f678901010/labour",
+      "body": {
+        "workName": "Battery and charger diagnosis",
+        "description": "Diagnostic check, fan replacement, and road test.",
+        "hours": 1.5,
+        "charge": 750,
+        "assignedTo": "64f7a1b2c3d4e5f678901003"
+      }
+    },
+    "updateStatus": {
+      "method": "PATCH",
+      "url": "/api/job-cards/64f7a1b2c3d4e5f678901010/status",
+      "body": {
+        "userId": "64f7a1b2c3d4e5f678901001",
+        "workStatus": "WORK_IN_PROGRESS",
+        "remarks": "Parts approved and work started.",
+        "assignTo": "64f7a1b2c3d4e5f678901003"
+      }
+    },
+    "finalizeBilling": {
+      "method": "PUT",
+      "url": "/api/job-cards/64f7a1b2c3d4e5f678901010/billing/finalize",
+      "body": {
+        "userId": "64f7a1b2c3d4e5f678901001",
+        "discountType": "AMOUNT",
+        "discountValue": 0,
+        "taxAmount": 0,
+        "paidAmount": 0,
+        "warrantyDetails": {
+          "isWarrantyApplied": true,
+          "warrantyProvider": "Evoltex Warranty",
+          "warrantyReference": "WR-2026-0711-001",
+          "warrantyAmount": 1250,
+          "remarks": "Cooling fan covered under warranty."
+        }
+      }
+    }
+  },
+  "exampleFinalJobCardDetailsResponse": {
+    "success": true,
+    "message": "Job card details listed successfully",
+    "data": {
+      "jobCard": {
+        "_id": "64f7a1b2c3d4e5f678901010",
+        "jobCardId": "JC_20260711_0001",
+        "registeredUser": {
+          "_id": "64f7a1b2c3d4e5f678901002",
+          "name": "Arun Kumar",
+          "phone": "9876543210",
+          "email": "arun@example.com",
+          "role": "customer"
+        },
+        "currentUser": {
+          "_id": "64f7a1b2c3d4e5f678901003",
+          "name": "Meera Technician",
+          "phone": "9876500001",
+          "email": "meera@example.com",
+          "role": "employee",
+          "employeeId": "EMP-0007"
+        },
+        "branchId": "64f7a1b2c3d4e5f678901004",
+        "workStatus": "READY_FOR_DELIVERY",
+        "customerNotes": "Customer reports low pickup and charger heating.",
+        "internalNotes": "Check controller, battery health, and charger output.",
+        "images": ["/public/others/job-card-front.jpg"],
+        "createdBy": "64f7a1b2c3d4e5f678901001",
+        "updatedBy": "64f7a1b2c3d4e5f678901001",
+        "createdAt": "2026-07-11T05:30:00.000Z",
+        "updatedAt": "2026-07-11T07:15:00.000Z"
+      },
+      "vehicleDetails": {
+        "registrationNumber": "KL07EV1234",
+        "vinNumber": "EVVIN20260012345",
+        "vehicleType": "SCOOTER",
+        "make": "Evoltex",
+        "vehicleModel": "EVX One",
+        "variant": "Long Range",
+        "color": "White",
+        "batteryNumber": "BAT-98231",
+        "motorNumber": "MTR-45678",
+        "chargerNumber": "CHR-11223",
+        "controllerNumber": "CTRL-77889",
+        "odometerReading": 8420,
+        "batterySocPercent": 42,
+        "warrantyStatus": "IN_WARRANTY"
+      },
+      "serviceInfo": {
+        "serviceType": "REPAIR",
+        "priority": "HIGH",
+        "estimatedDeliveryDate": "2026-07-14T10:00:00.000Z",
+        "promisedDeliveryDate": "2026-07-15T10:00:00.000Z",
+        "technicianId": "64f7a1b2c3d4e5f678901003",
+        "advisorId": "64f7a1b2c3d4e5f678901001",
+        "bayNumber": "B2"
+      },
+      "batteryHealth": {
+        "batterySocPercent": 42,
+        "batterySohPercent": 87,
+        "voltage": 52.4,
+        "current": 8.2,
+        "cellImbalanceMv": 18,
+        "bmsErrorCodes": ["BMS_TEMP_WARN"],
+        "chargerOutputVoltage": 58.4,
+        "remarks": "Battery usable, charger heating needs inspection."
+      },
+      "complaints": [
+        {
+          "_id": "64f7a1b2c3d4e5f678901021",
+          "title": "Charger heats up",
+          "description": "Charger becomes very hot within 20 minutes.",
+          "reportedBy": "CUSTOMER",
+          "status": "OPEN"
+        },
+        {
+          "_id": "64f7a1b2c3d4e5f678901020",
+          "title": "Low pickup",
+          "description": "Vehicle acceleration is weak after 30 km ride.",
+          "reportedBy": "CUSTOMER",
+          "status": "RESOLVED",
+          "observation": "Controller response normal after reset.",
+          "resolution": "Battery calibration completed."
+        }
+      ],
+      "parts": [
+        {
+          "_id": "64f7a1b2c3d4e5f678901030",
+          "partName": "Charger Cooling Fan",
+          "partNumber": "EVX-CHF-001",
+          "category": "Charger",
+          "quantity": 1,
+          "unitPrice": 1250,
+          "totalPrice": 1250,
+          "isWarrantyPart": true,
+          "approvalStatus": "APPROVED",
+          "availabilityStatus": "AVAILABLE",
+          "addedBy": "64f7a1b2c3d4e5f678901001"
+        }
+      ],
+      "labour": [
+        {
+          "_id": "64f7a1b2c3d4e5f678901040",
+          "workName": "Battery and charger diagnosis",
+          "description": "Diagnostic check, fan replacement, and road test.",
+          "hours": 1.5,
+          "charge": 750,
+          "assignedTo": "64f7a1b2c3d4e5f678901003"
+        }
+      ],
+      "billing": {
+        "partsTotal": 1250,
+        "labourTotal": 750,
+        "discountType": "AMOUNT",
+        "discountValue": 0,
+        "discountAmount": 0,
+        "taxAmount": 0,
+        "warrantyDetails": {
+          "isWarrantyApplied": true,
+          "warrantyProvider": "Evoltex Warranty",
+          "warrantyReference": "WR-2026-0711-001",
+          "warrantyAmount": 1250
+        },
+        "grandTotal": 750,
+        "paidAmount": 0,
+        "paymentStatus": "UNPAID",
+        "finalizedBy": "64f7a1b2c3d4e5f678901001",
+        "finalizedAt": "2026-07-11T07:15:00.000Z"
+      },
+      "statusHistory": [
+        {
+          "previousStatus": "WORK_IN_PROGRESS",
+          "status": "READY_FOR_DELIVERY",
+          "updatedBy": "64f7a1b2c3d4e5f678901001",
+          "currentWorker": "64f7a1b2c3d4e5f678901003",
+          "remarks": "Final billing completed",
+          "statusUpdatedAt": "2026-07-11T07:15:00.000Z"
+        },
+        {
+          "previousStatus": "CREATED",
+          "status": "WORK_IN_PROGRESS",
+          "updatedBy": "64f7a1b2c3d4e5f678901001",
+          "currentWorker": "64f7a1b2c3d4e5f678901003",
+          "remarks": "Parts approved and work started.",
+          "statusUpdatedAt": "2026-07-11T06:00:00.000Z"
+        },
+        {
+          "status": "CREATED",
+          "updatedBy": "64f7a1b2c3d4e5f678901001",
+          "currentWorker": "64f7a1b2c3d4e5f678901003",
+          "remarks": "Job card created",
+          "statusUpdatedAt": "2026-07-11T05:30:00.000Z"
+        }
+      ]
+    }
+  }
+}

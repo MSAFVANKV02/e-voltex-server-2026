@@ -38,6 +38,14 @@ export const controllerHandleError = (error, res) => {
     });
   }
 
+  // ✅ Controller-defined HTTP error
+  if (error.statusCode) {
+    return res.status(error.statusCode).json({
+      success: false,
+      message: error.message || "Request failed",
+    });
+  }
+
   // ✅ Default fallback
   return res.status(500).json({
     success: false,

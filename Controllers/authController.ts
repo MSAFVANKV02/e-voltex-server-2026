@@ -317,6 +317,7 @@ export const loginAccountUser = asyncHandler(async (req: any, res: any) => {
     // =====================================================
 
     const { phone, password } = req.body ?? {}
+    console.log(phone, password, "phone, password ")
 
     // =====================================================
     // ================= VALIDATION ========================
@@ -520,21 +521,21 @@ export const superAdminLoginAccountUser = asyncHandler(
       // ================= SEND LOGIN EMAIL ==================
       // =====================================================
 
-      if (user.email) {
-        sendMail({
-          emailTo: user.email,
+      // if (user.email) {
+      //   sendMail({
+      //     emailTo: user.email,
 
-          subject: "Login Successful",
+      //     subject: "Login Successful",
 
-          template: loginSuccessTemplate,
+      //     template: loginSuccessTemplate,
 
-          data: {
-            name: user.name,
+      //     data: {
+      //       name: user.name,
 
-            loginTime: new Date().toLocaleString(),
-          },
-        })
-      }
+      //       loginTime: new Date().toLocaleString(),
+      //     },
+      //   })
+      // }
 
       // =====================================================
       // ================= CREATE JWT TOKEN ==================
@@ -567,6 +568,7 @@ export const superAdminLoginAccountUser = asyncHandler(
       const userObject = user.toObject()
 
       const { password: _password, __v, _id, ...userResponse } = userObject
+      // console.log(userResponse, "userResponse")
 
       // =====================================================
       // ================= SUCCESS RESPONSE ==================
