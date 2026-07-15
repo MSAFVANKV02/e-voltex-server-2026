@@ -2,7 +2,7 @@ import mongoose from "mongoose"
 import { asyncHandler, successResponse } from "../../utils/asyncHandler.js"
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js"
 import { Branch } from "../../Models/branchSchema.js"
-import { Parts } from "../../Models/partsSchema.js"
+import { createPartSlug, Parts } from "../../Models/partsSchema.js"
 import { UserRole } from "../../Models/userSchema.js"
 
 const validateObjectId = (id: any, label: string) => {
@@ -71,6 +71,28 @@ const normalizeNumber = (value: any, fieldName: string) => {
   return numberValue
 }
 
+const escapeRegex = (value: string) => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+const getQueryFilter = (query) => {
+  if (!query) {
+    return {}
+  }
+
+  if (query.filter) {
+    if (typeof query.filter === "string") {
+      try {
+        return JSON.parse(query.filter)
+      } catch {
+        throw new Error("Invalid filter format")
+      }
+    }
+
+    return query.filter
+  }
+
+  return query
+}
 const buildPartPayload = (body: any, branchId: string, createdBy?: string) => {
   const {
     partName,
@@ -117,10 +139,19 @@ const buildPartPayload = (body: any, branchId: string, createdBy?: string) => {
 export const createPart = asyncHandler(async (req: any, res: any) => {
   try {
     const branchId = await ensureAuthorizedBranch(req)
+    const partPayload = buildPartPayload(req.body, branchId, req.user?.id)
 
-    const part = await Parts.create(
-      buildPartPayload(req.body, branchId, req.user?.id),
-    )
+    // Part name must be unique inside the same branch.
+    const existingPart = await Parts.findOne({
+      branchId,
+      slug: createPartSlug(partPayload.partName),
+    })
+
+    if (existingPart) {
+      throw new Error("Part name already exists in this branch")
+    }
+
+    const part = await Parts.create(partPayload)
 
     return successResponse(res, part, "Part created successfully")
   } catch (error: any) {
@@ -132,13 +163,120 @@ export const createPart = asyncHandler(async (req: any, res: any) => {
 // ================= GET PARTS =========================
 // =====================================================
 
+// export const getAllPartsByBranch = asyncHandler(async (req: any, res: any) => {
+//   try {
+//     const branchId = await ensureAuthorizedBranch(req)
+//     const { keyword, sortBy, sortOrder } = getQueryFilter(req.query)
+//     console.log(keyword, sortBy, sortOrder, "keyword, sortBy, sortOrder ")
+
+//     const partsFilter: any = {
+//       branchId,
+//     }
+
+//     if (keyword?.toString().trim()) {
+//       const searchRegex = {
+//         $regex: escapeRegex(keyword.toString().trim()),
+//         $options: "i",
+//       }
+
+//       partsFilter.$or = [{ partName: searchRegex }, { sku: searchRegex }]
+//     }
+
+//     const allowedSortFields: any = {
+//       partName: "partName",
+//       sku: "sku",
+//       createdAt: "createdAt",
+//     }
+
+//     const sortField = allowedSortFields[sortBy?.toString()] || "createdAt"
+
+//     const sortDirection = sortOrder?.toString() === "asc" ? 1 : -1
+
+//     const parts = await Parts.find(partsFilter).sort({
+//       [sortField]: sortDirection,
+//     })
+
+//     return successResponse(res, parts, "Parts listed successfully")
+//   } catch (error: any) {
+//     return controllerHandleError(error, res)
+//   }
+// })
 export const getAllPartsByBranch = asyncHandler(async (req: any, res: any) => {
   try {
     const branchId = await ensureAuthorizedBranch(req)
 
-    const parts = await Parts.find({ branchId }).sort({ createdAt: -1 })
+    const {
+      keyword,
+      sortBy,
+      sortOrder,
+      page = 1,
+      limit = 10,
+    } = getQueryFilter(req.query)
+    const currentPage = Number(page) || 1
+    const pageLimit = Number(limit) || 10
+    const skip = (currentPage - 1) * pageLimit
 
-    return successResponse(res,  parts , "Parts listed successfully")
+    const partsFilter: any = {
+      branchId,
+    }
+
+    // Search
+    if (keyword?.toString().trim()) {
+      const searchRegex = {
+        $regex: escapeRegex(keyword.toString().trim()),
+        $options: "i",
+      }
+
+      partsFilter.$or = [
+        { partName: searchRegex },
+        { slug: searchRegex },
+        { sku: searchRegex },
+        { brand: searchRegex },
+        { supplier: searchRegex },
+      ]
+    }
+
+    // Sort fields whitelist
+    const allowedSortFields: Record<string, string> = {
+      partName: "partName",
+      sku: "sku",
+      createdAt: "createdAt",
+      purchasePrice: "purchasePrice",
+      sellingPrice: "sellingPrice",
+      quantity: "quantity",
+      brand: "brand",
+    }
+
+    const sortField = allowedSortFields[sortBy?.toString()] || "createdAt"
+
+    const sortDirection = sortOrder?.toString() === "asc" ? 1 : -1
+
+    const [parts, totalCount] = await Promise.all([
+      Parts.find(partsFilter)
+        .sort({
+          [sortField]: sortDirection,
+        })
+        .skip(skip)
+        .limit(pageLimit)
+        .lean(),
+
+      Parts.countDocuments(partsFilter),
+    ])
+
+    return successResponse(
+      res,
+      {
+        parts,
+        pagination: {
+          page: currentPage,
+          limit: pageLimit,
+          totalCount,
+          totalPages: Math.ceil(totalCount / pageLimit),
+          hasMore: currentPage * pageLimit < totalCount,
+        },
+      },
+      "Parts listed successfully",
+    )
   } catch (error: any) {
     return controllerHandleError(error, res)
   }
@@ -185,6 +323,25 @@ export const editPart = asyncHandler(async (req: any, res: any) => {
 
     if (!part) {
       throw new Error("Part not found in this branch")
+    }
+
+    if (req.body?.partName !== undefined) {
+      if (!req.body.partName?.toString().trim()) {
+        throw new Error("partName required")
+      }
+
+      // Part name must be unique inside the same branch.
+      const existingPart = await Parts.findOne({
+        _id: {
+          $ne: partId,
+        },
+        branchId,
+        slug: createPartSlug(req.body.partName.toString()),
+      })
+
+      if (existingPart) {
+        throw new Error("Part name already exists in this branch")
+      }
     }
 
     const editableFields = [

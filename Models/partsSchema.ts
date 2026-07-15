@@ -4,6 +4,7 @@ export interface IPartsType extends Document {
   sku: string
 
   partName: string
+  slug: string
   partDescription?: string
 
   brand?: string
@@ -24,6 +25,14 @@ export interface IPartsType extends Document {
   updatedAt: Date
 }
 
+export const createPartSlug = (partName: string) => {
+  return partName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+}
+
 const PartsSchema = new Schema<IPartsType>(
   {
     sku: {
@@ -38,6 +47,13 @@ const PartsSchema = new Schema<IPartsType>(
       type: String,
       required: true,
       trim: true,
+    },
+
+    slug: {
+      type: String,
+      required: true,
+      trim: true,
+      lowercase: true,
     },
 
     partDescription: {
@@ -104,11 +120,15 @@ const PartsSchema = new Schema<IPartsType>(
   },
 )
 
-// Keep lookups fast for branch inventory screens and duplicate checks.
-PartsSchema.index({ branchId: 1, partName: 1 })
+// Part names are unique inside one branch through this normalized slug.
+PartsSchema.index({ branchId: 1, slug: 1 }, { unique: true })
 PartsSchema.index({ branchId: 1, brand: 1 })
 
 PartsSchema.pre("validate", async function () {
+  if (this.partName) {
+    this.slug = createPartSlug(this.partName)
+  }
+
   if (!this.isNew || this.sku) {
     return
   }
