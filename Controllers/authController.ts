@@ -17,6 +17,18 @@ import { getUploadedFilePath } from "../helpers/filePathHelper.js"
 import { generateOtp } from "../helpers/generateOtp.js"
 import mongoose from "mongoose"
 
+const isMobileFileJsonString = (value: unknown) => {
+  if (typeof value !== "string") return false
+
+  try {
+    const parsedValue = JSON.parse(value)
+
+    return Boolean(parsedValue?.uri)
+  } catch {
+    return false
+  }
+}
+
 // =====================================================
 // ================= REGISTER USER =====================
 // =====================================================
@@ -46,8 +58,22 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   //       .replace(/^\/+/, "")}`
   //   : null;
   const uploadedProfileImage = getUploadedFilePath(req, req.file, true)
+  const mobileProfileImage =
+    typeof req.mobileFile?.uri === "string" && !req.mobileFile.isDeviceLocalUri
+      ? req.mobileFile.uri
+      : typeof profileImage === "string" && !isMobileFileJsonString(profileImage)
+        ? profileImage
+        : null
 
   const hasBodyFields = req.body && Object.keys(req.body).length > 0
+
+  if (req.mobileFile?.isDeviceLocalUri) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "profileImage must be uploaded as multipart form-data. A file:// URI exists only on the mobile device and cannot be stored by the backend.",
+    })
+  }
 
   if (!hasBodyFields && !req.file) {
     return res.status(400).json({
@@ -243,7 +269,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
 
     branchId: branchId || null,
 
-    profileImage: uploadedProfileImage || profileImage || null,
+    profileImage: uploadedProfileImage || mobileProfileImage || null,
 
     employeeId,
     activationToken,
