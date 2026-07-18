@@ -6,6 +6,9 @@ import {
   deleteJobCard,
   getJobCardById,
   getJobCards,
+  getServiceRequestById,
+  listServiceRequests,
+  startJobCard,
   updateJobCard,
   updateJobCardStatus,
 } from "../Controllers/job-card/jobCardController.js"
@@ -29,6 +32,7 @@ import {
   finalizeJobCardBilling,
   getJobCardBilling,
 } from "../Controllers/job-card/jobCardBillingController.js"
+import { completeJobCardDelivery } from "../Controllers/job-card/jobCardDeliveryController.js"
 
 const router = express.Router()
 
@@ -39,6 +43,8 @@ router.use(verifyToken)
 // =====================================================
 
 router.post("/create", createJobCard)
+router.get("/service-requests", listServiceRequests)
+router.get("/service-requests/:jobCardId", getServiceRequestById)
 router.get("/", getJobCards)
 router.get("/:jobCardId", getJobCardById)
 router.put("/:jobCardId", updateJobCard)
@@ -50,6 +56,7 @@ router.delete("/:jobCardId", deleteJobCard)
 
 router.patch("/:jobCardId/assign", assignJobCard)
 router.patch("/:jobCardId/status", updateJobCardStatus)
+router.post("/:jobCardId/start", startJobCard)
 
 // =====================================================
 // ================= COMPLAINTS ========================
@@ -82,5 +89,6 @@ router.delete("/labour/:labourId", deleteJobCardLabour)
 
 router.get("/:jobCardId/billing", getJobCardBilling)
 router.put("/:jobCardId/billing/finalize", finalizeJobCardBilling)
+router.post("/:jobCardId/delivery", completeJobCardDelivery)
 
 export default router

@@ -17,6 +17,7 @@ import settingsRoute from "./routes/settingsRoute.js"
 import branchRoute from "./routes/branchRoute.js"
 import userRouter from "./routes/userRouter.js"
 import jobCardCreationRoute from "./routes/jobCardCreationRoute.js"
+import serviceRequestRoute from "./routes/serviceRequestRoute.js"
 import partsRoute from "./routes/partsRoute.js"
 
 import { controllerHandleError } from "./errors/controllerErrorHandler.js"
@@ -182,6 +183,8 @@ app.use("/api/users", userRouter)
 app.use("/api/parts", partsRoute)
 
 app.use("/api/job-cards", jobCardCreationRoute)
+
+app.use("/api/service-requests", serviceRequestRoute)
 // userRouter
 // =====================================================
 // ================= ERROR HANDLER =====================
