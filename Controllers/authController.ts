@@ -45,6 +45,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     phone,
     password,
     role,
+    subRole,
     branchId,
     profileImage,
     location,
@@ -61,7 +62,8 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
   const mobileProfileImage =
     typeof req.mobileFile?.uri === "string" && !req.mobileFile.isDeviceLocalUri
       ? req.mobileFile.uri
-      : typeof profileImage === "string" && !isMobileFileJsonString(profileImage)
+      : typeof profileImage === "string" &&
+          !isMobileFileJsonString(profileImage)
         ? profileImage
         : null
 
@@ -102,6 +104,7 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     phone,
     password,
     role,
+    subRole,
   }
 
   const missingFields = Object.entries(requiredFields)
@@ -266,6 +269,8 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
     password: hashedPassword,
 
     role,
+
+    subRole,
 
     branchId: branchId || null,
 

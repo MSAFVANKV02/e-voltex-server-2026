@@ -6,7 +6,7 @@ import mongoose, { Schema, Document } from "mongoose"
 
 export interface IBranch extends Document {
   branchName: string
-
+  branchId: string
   managerId?: mongoose.Types.ObjectId
 
   locationEnabled: boolean
@@ -29,6 +29,11 @@ const BranchSchema = new Schema<IBranch>(
       type: String,
       required: true,
       trim: true,
+    },
+    branchId: {
+      type: String,
+      unique: true,
+      index: true,
     },
 
     managerId: {
@@ -66,4 +71,34 @@ const BranchSchema = new Schema<IBranch>(
   },
 )
 
+BranchSchema.pre("save", async function () {
+  if (!this.isNew || this.branchId) {
+    return
+  }
+
+  const today = new Date()
+
+  const date =
+    today.getFullYear().toString() +
+    String(today.getMonth() + 1).padStart(2, "0") +
+    String(today.getDate()).padStart(2, "0")
+
+  const prefix = `BR_${date}_`
+
+  const lastBranch = await Branch.findOne({
+    branchId: {
+      $regex: `^${prefix}`,
+    },
+  })
+    .sort({ branchId: -1 })
+    .select("branchId")
+
+  let sequence = 1
+
+  if (lastBranch?.branchId) {
+    sequence = Number(lastBranch.branchId.split("_").pop()) + 1
+  }
+
+  this.branchId = `${prefix}${String(sequence).padStart(2, "0")}`
+})
 export const Branch = mongoose.model<IBranch>("Branch", BranchSchema)

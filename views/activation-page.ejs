@@ -1,416 +1,287 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
+  <head>
+    <meta charset="UTF-8" />
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>
-    Activate Account
-  </title>
+    <title>Activate Account</title>
 
-  <style>
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-      font-family:
-        Inter,
-        Arial,
-        sans-serif;
-    }
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Inter, Arial, sans-serif;
+      }
 
-    body{
-      min-height:100vh;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      background:
-        linear-gradient(
-          135deg,
-          #0F172A,
-          #1E293B
-        );
-      padding:20px;
-    }
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        padding: 20px;
+      }
 
-    .container{
-      width:100%;
-      max-width:520px;
-    }
+      .container {
+        width: 100%;
+        max-width: 520px;
+      }
 
-    .card{
-      background:#fff;
-      border-radius:28px;
-      overflow:hidden;
-      box-shadow:
-        0 25px 50px
-        rgba(0,0,0,.18);
-    }
+      .card {
+        background: #fff;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.18);
+      }
 
-    .header{
-      background:
-        linear-gradient(
-          135deg,
-          #2563EB,
-          #06B6D4
-        );
-      padding:50px 30px;
-      text-align:center;
-      color:#fff;
-    }
+      .header {
+        background: linear-gradient(135deg, #2563eb, #06b6d4);
+        padding: 50px 30px;
+        text-align: center;
+        color: #fff;
+      }
 
-    .logo{
-      width:85px;
-      height:85px;
-      border-radius:50%;
-      background:
-        rgba(255,255,255,.15);
-      margin:auto;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      font-size:40px;
-      backdrop-filter:blur(12px);
-    }
+      .logo {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        backdrop-filter: blur(12px);
+      }
 
-    .header h1{
-      margin-top:20px;
-      font-size:32px;
-      font-weight:700;
-    }
+      .header h1 {
+        margin-top: 20px;
+        font-size: 32px;
+        font-weight: 700;
+      }
 
-    .header p{
-      margin-top:12px;
-      color:
-        rgba(
-          255,
-          255,
-          255,
-          .9
-        );
-      font-size:15px;
-      line-height:1.7;
-    }
+      .header p {
+        margin-top: 12px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 15px;
+        line-height: 1.7;
+      }
 
-    .content{
-      padding:40px;
-      text-align:center;
-    }
+      .content {
+        padding: 40px;
+        text-align: center;
+      }
 
-    .content h2{
-      color:#111827;
-      margin-bottom:14px;
-      font-size:28px;
-    }
+      .content h2 {
+        color: #111827;
+        margin-bottom: 14px;
+        font-size: 28px;
+      }
 
-    .content p{
-      color:#6B7280;
-      line-height:1.8;
-      font-size:15px;
-    }
+      .content p {
+        color: #6b7280;
+        line-height: 1.8;
+        font-size: 15px;
+      }
 
-    .button{
-      border:none;
-      outline:none;
-      width:100%;
-      margin-top:30px;
-      padding:18px;
-      border-radius:16px;
-      font-size:16px;
-      font-weight:600;
-      cursor:pointer;
-      color:#fff;
-      background:
-        linear-gradient(
-          135deg,
-          #2563EB,
-          #06B6D4
-        );
-      transition:.3s;
-    }
+      .button {
+        border: none;
+        outline: none;
+        width: 100%;
+        margin-top: 30px;
+        padding: 18px;
+        border-radius: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        color: #fff;
+        background: linear-gradient(135deg, #2563eb, #06b6d4);
+        transition: 0.3s;
+      }
 
-    .button:hover{
-      transform:
-        translateY(-2px);
-    }
+      .button:hover {
+        transform: translateY(-2px);
+      }
 
-    .button:disabled{
-      opacity:.7;
-      cursor:not-allowed;
-    }
+      .button:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
 
-    .successBox{
-      display:none;
-    }
+      .successBox {
+        display: none;
+      }
 
-    .successIcon{
-      font-size:65px;
-      margin-bottom:18px;
-    }
+      .successIcon {
+        font-size: 65px;
+        margin-bottom: 18px;
+      }
 
-    .dashboardBtn{
-      display:inline-block;
-      margin-top:28px;
-      background:#22C55E;
-      color:white;
-      text-decoration:none;
-      padding:
-        16px 28px;
-      border-radius:14px;
-      font-weight:600;
-    }
+      .dashboardBtn {
+        display: inline-block;
+        margin-top: 28px;
+        background: #22c55e;
+        color: white;
+        text-decoration: none;
+        padding: 16px 28px;
+        border-radius: 14px;
+        font-weight: 600;
+      }
 
-    .error{
-      margin-top:20px;
-      color:#EF4444;
-      font-weight:500;
-    }
+      .error {
+        margin-top: 20px;
+        color: #ef4444;
+        font-weight: 500;
+      }
 
-    .footer{
-      margin-top:25px;
-      text-align:center;
-      color:#94A3B8;
-      font-size:13px;
-    }
-  </style>
-</head>
+      .footer {
+        margin-top: 25px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 13px;
+      }
+    </style>
+  </head>
 
-<body>
+  <body>
+    <div class="container">
+      <div class="card">
+        <div class="header">
+          <div class="logo">⚡</div>
 
-<div class="container">
+          <h1>EV Workshop ERP</h1>
 
-  <div class="card">
-
-    <div class="header">
-
-      <div class="logo">
-        ⚡
-      </div>
-
-      <h1>
-        EV Workshop ERP
-      </h1>
-
-      <p>
-        Secure Account Activation
-      </p>
-
-    </div>
-
-    <div class="content">
-
-      <!-- BEFORE ACTIVATION -->
-
-      <div id="activateSection">
-
-        <h2>
-          Activate Your Account
-        </h2>
-
-        <p>
-          Click the button below to
-          activate your workshop account.
-        </p>
-
-        <button
-          id="activateBtn"
-          class="button"
-        >
-          Activate Account
-        </button>
-
-        <div
-          id="errorText"
-          class="error"
-        >
+          <p>Secure Account Activation</p>
         </div>
 
-      </div>
+        <div class="content">
+          <!-- BEFORE ACTIVATION -->
 
-      <!-- AFTER SUCCESS -->
+          <div id="activateSection">
+            <h2>Activate Your Account</h2>
 
-      <div
-        id="successSection"
-        class="successBox"
-      >
+            <p>Click the button below to activate your workshop account.</p>
 
-        <div class="successIcon">
-          ✅
+            <button id="activateBtn" class="button">Activate Account</button>
+
+            <div id="errorText" class="error"></div>
+          </div>
+
+          <!-- AFTER SUCCESS -->
+
+          <div id="successSection" class="successBox">
+            <div class="successIcon">✅</div>
+
+            <h2>Account Activated</h2>
+
+            <p>Your account has been activated successfully.</p>
+
+            <a href="<%= loginUrl %>" class="dashboardBtn"> Go To Dashboard </a>
+          </div>
         </div>
-
-        <h2>
-          Account Activated
-        </h2>
-
-        <p>
-          Your account has been
-          activated successfully.
-        </p>
-
-        <a
-          href="<%= loginUrl %>"
-          class="dashboardBtn"
-        >
-          Go To Dashboard
-        </a>
-
       </div>
 
+      <div class="footer">
+        © <%= new Date().getFullYear() %> EV Workshop ERP
+      </div>
     </div>
 
-  </div>
+    <script>
+      // =====================================================
+      // ================= DOM ELEMENTS ======================
+      // =====================================================
 
-  <div class="footer">
-    © <%= new Date().getFullYear() %>
-    EV Workshop ERP
-  </div>
+      const activateBtn = document.getElementById("activateBtn")
 
-</div>
+      const message = document.getElementById("message")
 
-```html
-<script>
-  // =====================================================
-  // ================= DOM ELEMENTS ======================
-  // =====================================================
+      const activateSection = document.getElementById("activateSection")
 
-  const activateBtn =
-    document.getElementById(
-      "activateBtn"
-    );
+      const successSection = document.getElementById("successSection")
 
-  const message =
-    document.getElementById(
-      "message"
-    );
+      // =====================================================
+      // ================= TOKEN =============================
+      // =====================================================
 
-  const activateSection =
-    document.getElementById(
-      "activateSection"
-    );
+      const token = "<%= token %>"
 
-  const successSection =
-    document.getElementById(
-      "successSection"
-    );
+      // =====================================================
+      // ============= CHECK ACCOUNT STATUS ==================
+      // =====================================================
 
-  // =====================================================
-  // ================= TOKEN =============================
-  // =====================================================
+      const checkStatus = async () => {
+        try {
+          const response = await fetch(`/api/auth/activate-account/${token}`)
 
-  const token =
-    "<%= token %>";
+          const data = await response.json()
 
-  // =====================================================
-  // ============= CHECK ACCOUNT STATUS ==================
-  // =====================================================
+          // =====================================================
+          // ============ ACCOUNT ACTIVE =========================
+          // =====================================================
 
-  const checkStatus =
-    async () => {
-      try {
-        const response =
-          await fetch(
-            `/api/auth/activate-account/${token}`
-          );
+          if (data.success && data.data?.isActive) {
+            activateSection.style.display = "none"
 
-        const data =
-          await response.json();
+            successSection.style.display = "block"
+          }
 
-        // =====================================================
-        // ============ ACCOUNT ACTIVE =========================
-        // =====================================================
+          // =====================================================
+          // ============ ACCOUNT NOT ACTIVE =====================
+          // =====================================================
+          else {
+            activateSection.style.display = "block"
 
-        if (
-          data.success &&
-          data.data?.isActive
-        ) {
-          activateSection.style.display =
-            "none";
+            successSection.style.display = "none"
+          }
+        } catch (error) {
+          console.log(error)
 
-          successSection.style.display =
-            "block";
+          message.innerText = "Something went wrong"
         }
-
-        // =====================================================
-        // ============ ACCOUNT NOT ACTIVE =====================
-        // =====================================================
-
-        else {
-          activateSection.style.display =
-            "block";
-
-          successSection.style.display =
-            "none";
-        }
-      } catch (error) {
-        console.log(error);
-
-        message.innerText =
-          "Something went wrong";
       }
-    };
 
-  // =====================================================
-  // ================ ACTIVATE ACCOUNT ===================
-  // =====================================================
+      // =====================================================
+      // ================ ACTIVATE ACCOUNT ===================
+      // =====================================================
 
-  activateBtn.addEventListener(
-    "click",
-    async () => {
-      try {
-        activateBtn.innerText =
-          "Activating...";
+      activateBtn.addEventListener("click", async () => {
+        try {
+          activateBtn.innerText = "Activating..."
 
-        activateBtn.disabled =
-          true;
+          activateBtn.disabled = true
 
-        const response =
-          await fetch(
-            `/api/auth/activate-account/${token}`,
-            {
-              method: "POST",
-            }
-          );
+          const response = await fetch(`/api/auth/activate-account/${token}`, {
+            method: "POST",
+          })
 
-        const data =
-          await response.json();
+          const data = await response.json()
 
-        if (data.success) {
-          activateSection.style.display =
-            "none";
+          if (data.success) {
+            activateSection.style.display = "none"
 
-          successSection.style.display =
-            "block";
-        } else {
-          message.innerText =
-            data.message;
+            successSection.style.display = "block"
+          } else {
+            message.innerText = data.message
+          }
+        } catch (error) {
+          console.log(error)
+
+          message.innerText = "Something went wrong"
+        } finally {
+          activateBtn.innerText = "Activate Account"
+
+          activateBtn.disabled = false
         }
-      } catch (error) {
-        console.log(error);
+      })
 
-        message.innerText =
-          "Something went wrong";
-      } finally {
-        activateBtn.innerText =
-          "Activate Account";
+      // =====================================================
+      // ================= PAGE LOAD =========================
+      // =====================================================
 
-        activateBtn.disabled =
-          false;
-      }
-    }
-  );
-
-  // =====================================================
-  // ================= PAGE LOAD =========================
-  // =====================================================
-
-  checkStatus();
-</script>
-```
-
-
-</body>
+      checkStatus()
+    </script>
+  
+  </body>
 </html>

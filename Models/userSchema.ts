@@ -11,6 +11,8 @@ export enum UserSubRole {
   TECHNICIAN = "TECHNICIAN",
   ACCOUNTANT = "ACCOUNTANT",
   CLIENT = "CLIENT",
+  CEO = "CEO",
+  PARTNER = "PARTNER",
 }
 
 export interface IUser extends Document {

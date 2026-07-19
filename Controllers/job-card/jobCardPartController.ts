@@ -2,10 +2,7 @@ import { asyncHandler, successResponse } from "../../utils/asyncHandler.js"
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js"
 import { JobCardPart } from "../../Models/job-cards/jobCardPartSchema.js"
 import { PartApprovalStatus } from "../../Models/job-cards/jobCardEnums.js"
-import {
-  getLoggedInUserId,
-  validateObjectId,
-} from "./jobCardUtils.js"
+import { getLoggedInUserId, validateObjectId } from "./jobCardUtils.js"
 import { addPartToJobCard } from "./jobCardWorkflowService.js"
 
 export const addJobCardPart = asyncHandler(async (req: any, res: any) => {
