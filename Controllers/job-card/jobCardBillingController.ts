@@ -1,17 +1,12 @@
 import { asyncHandler, successResponse } from "../../utils/asyncHandler.js"
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js"
 import { JobCardBilling } from "../../Models/job-cards/jobCardBillingSchema.js"
-import { JobCardPart } from "../../Models/job-cards/jobCardPartSchema.js"
-import { JobCardLabour } from "../../Models/job-cards/jobCardLabourSchema.js"
 import { JobCardWorkStatus } from "../../Models/job-cards/jobCardPrimarySchema.js"
-import { JobCardStatusHistory } from "../../Models/job-cards/jobCardStatusHistorySchema.js"
 import {
   ensureJobCardExists,
   getLoggedInUserId,
 } from "./jobCardUtils.js"
-
-const sum = (items: any[], key: string) =>
-  items.reduce((total, item) => total + (Number(item[key]) || 0), 0)
+import { calculateSummary, createStatusHistory } from "./jobCardWorkflowService.js"
 
 export const finalizeJobCardBilling = asyncHandler(
   async (req: any, res: any) => {
@@ -27,26 +22,17 @@ export const finalizeJobCardBilling = asyncHandler(
       } = req.body ?? {}
 
       const jobCard = await ensureJobCardExists(jobCardId)
-      const [parts, labour] = await Promise.all([
-        JobCardPart.find({ jobCard: jobCardId }),
-        JobCardLabour.find({ jobCard: jobCardId }),
-      ])
-
-      const billing =
-        (await JobCardBilling.findOne({ jobCard: jobCardId })) ||
-        new JobCardBilling({ jobCard: jobCardId })
-
-      billing.partsTotal = sum(parts, "totalPrice")
-      billing.labourTotal = sum(labour, "charge")
-      billing.discountType = discountType ?? billing.discountType
-      billing.discountValue = discountValue ?? billing.discountValue
-      billing.taxAmount = taxAmount ?? billing.taxAmount
-      billing.paidAmount = paidAmount ?? billing.paidAmount
-      billing.warrantyDetails = warrantyDetails ?? billing.warrantyDetails
-      billing.finalizedBy = finalizedBy
-      billing.finalizedAt = new Date()
-
-      await billing.save()
+      const billing = await calculateSummary(
+        jobCardId,
+        {
+          discountType,
+          discountValue,
+          taxAmount,
+          paidAmount,
+          warrantyDetails,
+        },
+        { finalizedBy },
+      )
 
       const previousStatus = jobCard.workStatus
 
@@ -54,7 +40,7 @@ export const finalizeJobCardBilling = asyncHandler(
       jobCard.updatedBy = finalizedBy
       await jobCard.save()
 
-      await JobCardStatusHistory.create({
+      await createStatusHistory({
         jobCard: jobCard._id,
         previousStatus,
         status: JobCardWorkStatus.READY_FOR_DELIVERY,

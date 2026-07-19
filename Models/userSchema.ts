@@ -104,6 +104,11 @@ const UserSchema = new Schema<IUser>(
       required: true,
     },
 
+    subRole: {
+      type: String,
+      enum: Object.values(UserSubRole),
+    },
+
     employeeId: {
       type: String,
       unique: true,
@@ -174,5 +179,7 @@ const UserSchema = new Schema<IUser>(
     timestamps: true,
   },
 )
+
+UserSchema.index({ name: 1 })
 
 export const Users = mongoose.model<IUser>("User", UserSchema)

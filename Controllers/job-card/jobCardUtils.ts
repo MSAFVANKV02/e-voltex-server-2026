@@ -58,6 +58,7 @@ export const getJobCardFullDetails = async (jobCardId: any) => {
   ] = await Promise.all([
     JobCard.findById(jobCardId)
       .populate("registeredUser", "name phone email role employeeId")
+      .populate("customer")
       .populate("currentUser", "name phone email role employeeId")
       .populate("createdBy", "name phone email role employeeId")
       .populate("updatedBy", "name phone email role employeeId"),

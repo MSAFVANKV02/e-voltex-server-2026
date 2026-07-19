@@ -1,51 +1,19 @@
 import { asyncHandler, successResponse } from "../../utils/asyncHandler.js"
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js"
 import { JobCardPart } from "../../Models/job-cards/jobCardPartSchema.js"
-import { JobCardWorkStatus } from "../../Models/job-cards/jobCardPrimarySchema.js"
-import { JobCardStatusHistory } from "../../Models/job-cards/jobCardStatusHistorySchema.js"
+import { PartApprovalStatus } from "../../Models/job-cards/jobCardEnums.js"
 import {
-  PartAvailabilityStatus,
-  PartApprovalStatus,
-} from "../../Models/job-cards/jobCardEnums.js"
-import {
-  ensureJobCardExists,
   getLoggedInUserId,
   validateObjectId,
 } from "./jobCardUtils.js"
+import { addPartToJobCard } from "./jobCardWorkflowService.js"
 
 export const addJobCardPart = asyncHandler(async (req: any, res: any) => {
   try {
     const addedBy = getLoggedInUserId(req)
     const { jobCardId } = req.params
 
-    const jobCard = await ensureJobCardExists(jobCardId)
-
-    const part = await JobCardPart.create({
-      ...req.body,
-      jobCard: jobCardId,
-      addedBy,
-    })
-
-    if (
-      part.availabilityStatus === PartAvailabilityStatus.OUT_OF_STOCK ||
-      part.availabilityStatus === PartAvailabilityStatus.COMPANY_ISSUE
-    ) {
-      const previousStatus = jobCard.workStatus
-
-      jobCard.workStatus = JobCardWorkStatus.WORK_PUSHED
-      jobCard.updatedBy = addedBy
-      await jobCard.save()
-
-      await JobCardStatusHistory.create({
-        jobCard: jobCard._id,
-        previousStatus,
-        status: JobCardWorkStatus.WORK_PUSHED,
-        updatedBy: addedBy,
-        currentWorker: jobCard.currentUser,
-        reason: part.pushedReason || part.availabilityStatus,
-        remarks: "Part issue pushed the work",
-      })
-    }
+    const part = await addPartToJobCard(jobCardId, req.body, addedBy)
 
     return successResponse(res, part, "Part added successfully")
   } catch (error) {

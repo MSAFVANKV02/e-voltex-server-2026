@@ -262,3 +262,65 @@ export const forgotPasswordOtpTemplate = ({
     `,
   });
 };
+
+// =====================================================
+// ============ JOB CARD CASE CREATED ==================
+// =====================================================
+
+export const jobCardCaseCreatedTemplate = ({
+  recipientName = "Team",
+  caseNumber,
+  jobCardNumber,
+  customerName,
+  customerPhone,
+  vehicleNumber,
+  branchName,
+  createdAt,
+}) => {
+  return emailLayout({
+    content: `
+      <h2 style="
+        margin:0;
+        font-size:26px;
+        font-weight:700;
+        color:#111;
+      ">
+        New Service Case Created
+      </h2>
+
+      <p style="
+        font-size:16px;
+        margin:12px 0 24px;
+        color:#333;
+        line-height:1.6;
+      ">
+        Hi <b>${recipientName}</b>, a new service request has been created and is waiting in the queue.
+      </p>
+
+      <div style="
+        background:#f8f8f8;
+        border-radius:10px;
+        padding:18px;
+        margin:0 auto 24px;
+        max-width:420px;
+        text-align:left;
+      ">
+        <p style="margin:8px 0;color:#333;"><b>Case No:</b> ${caseNumber || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Job Card No:</b> ${jobCardNumber || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Customer:</b> ${customerName || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Mobile:</b> ${customerPhone || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Vehicle:</b> ${vehicleNumber || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Branch:</b> ${branchName || "-"}</p>
+        <p style="margin:8px 0;color:#333;"><b>Created At:</b> ${createdAt || "-"}</p>
+      </div>
+
+      <p style="
+        margin:0;
+        color:#555;
+        font-size:14px;
+      ">
+        Please open the service request queue to review and assign the next action.
+      </p>
+    `,
+  });
+};

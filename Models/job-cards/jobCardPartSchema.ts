@@ -6,6 +6,7 @@ import {
 
 export interface IJobCardPart extends Document {
   jobCard: mongoose.Types.ObjectId
+  inventoryPart?: mongoose.Types.ObjectId
   issueTitle?: string
   issueDescription?: string
   partName: string
@@ -14,6 +15,10 @@ export interface IJobCardPart extends Document {
   quantity: number
   unitPrice: number
   totalPrice: number
+  labourCharge: number
+  warrantyType: "NORMAL" | "STANDARD_VEHICLE_WARRANTY"
+  customerPartPrice: number
+  warrantyAmount: number
   isWarrantyPart: boolean
   approvalStatus: PartApprovalStatus
   availabilityStatus: PartAvailabilityStatus
@@ -30,6 +35,12 @@ const JobCardPartSchema = new Schema<IJobCardPart>(
       type: Schema.Types.ObjectId,
       ref: "JobCard",
       required: true,
+      index: true,
+    },
+
+    inventoryPart: {
+      type: Schema.Types.ObjectId,
+      ref: "Parts",
       index: true,
     },
 
@@ -77,6 +88,30 @@ const JobCardPartSchema = new Schema<IJobCardPart>(
       min: 0,
     },
 
+    labourCharge: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    warrantyType: {
+      type: String,
+      enum: ["NORMAL", "STANDARD_VEHICLE_WARRANTY"],
+      default: "NORMAL",
+    },
+
+    customerPartPrice: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    warrantyAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     isWarrantyPart: {
       type: Boolean,
       default: false,
@@ -120,6 +155,17 @@ JobCardPartSchema.pre("validate", function () {
   part.quantity = Number(part.quantity) || 1
   part.unitPrice = Number(part.unitPrice) || 0
   part.totalPrice = part.quantity * part.unitPrice
+  part.labourCharge = Number(part.labourCharge) || 0
+
+  if (part.warrantyType === "STANDARD_VEHICLE_WARRANTY") {
+    part.isWarrantyPart = true
+    part.customerPartPrice = 0
+    part.warrantyAmount = part.totalPrice + part.labourCharge
+    return
+  }
+
+  part.customerPartPrice = part.totalPrice
+  part.warrantyAmount = 0
 })
 
 JobCardPartSchema.index({ jobCard: 1, approvalStatus: 1 })

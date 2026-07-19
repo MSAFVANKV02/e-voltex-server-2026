@@ -19,6 +19,7 @@ export interface IJobCardBilling extends Document {
     warrantyAmount: number
     remarks?: string
   }
+  pendingAmount: number
   finalizedBy?: mongoose.Types.ObjectId
   finalizedAt?: Date
   createdAt: Date
@@ -78,6 +79,12 @@ const JobCardBillingSchema = new Schema<IJobCardBilling>(
     },
 
     paidAmount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    pendingAmount: {
       type: Number,
       default: 0,
       min: 0,
@@ -150,6 +157,11 @@ JobCardBillingSchema.pre("validate", function () {
   } else {
     billing.paymentStatus = "PARTIAL"
   }
+
+  billing.pendingAmount = Math.max(
+    0,
+    billing.grandTotal - (Number(billing.paidAmount) || 0),
+  )
 })
 
 export const JobCardBilling = mongoose.model<IJobCardBilling>(

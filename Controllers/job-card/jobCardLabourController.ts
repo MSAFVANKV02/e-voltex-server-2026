@@ -4,8 +4,10 @@ import { JobCardLabour } from "../../Models/job-cards/jobCardLabourSchema.js"
 import {
   ensureJobCardExists,
   ensureUserExists,
+  getLoggedInUserId,
   validateObjectId,
 } from "./jobCardUtils.js"
+import { updateLabourAndSummary } from "./jobCardWorkflowService.js"
 
 export const addJobCardLabour = asyncHandler(async (req: any, res: any) => {
   try {
@@ -33,21 +35,13 @@ export const updateJobCardLabour = asyncHandler(async (req: any, res: any) => {
   try {
     const { labourId } = req.params
     const { assignedTo } = req.body ?? {}
-
-    validateObjectId(labourId, "labour id")
+    const updatedBy = getLoggedInUserId(req)
 
     if (assignedTo) {
       await ensureUserExists(assignedTo, "assigned user")
     }
 
-    const labour = await JobCardLabour.findByIdAndUpdate(labourId, req.body, {
-      new: true,
-      runValidators: true,
-    })
-
-    if (!labour) {
-      throw new Error("Labour work not found")
-    }
+    const labour = await updateLabourAndSummary(labourId, req.body, updatedBy)
 
     return successResponse(res, labour, "Labour work updated successfully")
   } catch (error) {
