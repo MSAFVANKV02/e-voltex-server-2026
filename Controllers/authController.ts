@@ -16,6 +16,7 @@ import { generateEmployeeId } from "../helpers/generateEmployeeId.js"
 import { getUploadedFilePath } from "../helpers/filePathHelper.js"
 import { generateOtp } from "../helpers/generateOtp.js"
 import mongoose from "mongoose"
+import { Branch } from "../Models/branchSchema.js"
 
 const isMobileFileJsonString = (value: unknown) => {
   if (typeof value !== "string") return false
@@ -183,6 +184,18 @@ export const registerAccountUser = asyncHandler(async (req: any, res: any) => {
 
   if (branchId && !mongoose.Types.ObjectId.isValid(branchId)) {
     throw new Error("Invalid branch id")
+  }
+
+  // =====================================================
+  // ============== BRANCH EXISTS VALIDATION =============
+  // =====================================================
+
+  if (branchId) {
+    const branch = await Branch.findById(branchId)
+
+    if (!branch) {
+      throw new Error("Branch not found")
+    }
   }
 
   // =====================================================
@@ -596,9 +609,15 @@ export const superAdminLoginAccountUser = asyncHandler(
       // ============ REMOVE PASSWORD FROM RESPONSE ==========
       // =====================================================
 
-      const userObject = user.toObject()
+      await user.populate("branchId")
 
-      const { password: _password, __v, _id, ...userResponse } = userObject
+      const userObject: any = user.toObject()
+      userObject.branch = userObject.branchId
+      userObject.branchId = user.branchId?._id || user.branchId
+
+      // const { password: _password, __v, _id, ...userResponse } = userObject
+      const { ...userResponse } = userObject
+
       // console.log(userResponse, "userResponse")
 
       // =====================================================

@@ -19,6 +19,7 @@ import userRouter from "./routes/userRouter.js"
 import jobCardCreationRoute from "./routes/jobCardCreationRoute.js"
 import serviceRequestRoute from "./routes/serviceRequestRoute.js"
 import partsRoute from "./routes/partsRoute.js"
+import notificationRoute from "./routes/notificationRoute.js"
 
 import { controllerHandleError } from "./errors/controllerErrorHandler.js"
 import { activateAccount } from "./Controllers/authController.js"
@@ -169,6 +170,8 @@ app.get("/activate-account/:token", (req: Request, res: Response) => {
 })
 
 app.use("/api/auth", authRouter)
+
+app.use("/api/notifications", notificationRoute)
 
 app.use("/api/auth/attendance", attendanceRoute)
 

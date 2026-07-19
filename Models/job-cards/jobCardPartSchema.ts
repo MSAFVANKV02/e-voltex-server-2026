@@ -1,8 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose"
-import {
-  PartApprovalStatus,
-  PartAvailabilityStatus,
-} from "./jobCardEnums.js"
+import { PartApprovalStatus, PartAvailabilityStatus } from "./jobCardEnums.js"
 
 export interface IJobCardPart extends Document {
   jobCard: mongoose.Types.ObjectId

@@ -63,7 +63,9 @@ export const getJobCardFullDetails = async (jobCardId: any) => {
       .populate("createdBy", "name phone email role employeeId")
       .populate("updatedBy", "name phone email role employeeId"),
     JobCardVehicleDetails.findOne({ jobCard: jobCardId }),
-    JobCardComplaint.find({ jobCard: jobCardId }).sort({ createdAt: -1 }),
+    JobCardComplaint.find({ jobCard: jobCardId })
+      .populate("parts")
+      .sort({ createdAt: -1 }),
     JobCardServiceInfo.findOne({ jobCard: jobCardId }),
     JobCardBatteryHealth.findOne({ jobCard: jobCardId }),
     JobCardStatusHistory.find({ jobCard: jobCardId })

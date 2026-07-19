@@ -1,4 +1,5 @@
 import { asyncHandler, successResponse } from "../../utils/asyncHandler.js"
+import mongoose from "mongoose"
 import { controllerHandleError } from "../../errors/controllerErrorHandler.js"
 import { Branch } from "../../Models/branchSchema.js"
 import { Customer } from "../../Models/customerSchema.js"
@@ -64,6 +65,15 @@ const normalizeEmail = (value: any) => {
   }
 
   return email
+}
+
+const getValidOptionalObjectId = (value: any) => {
+  const objectId = value?._id || value?.id || value
+  const normalizedObjectId = objectId?.toString().trim()
+
+  return mongoose.Types.ObjectId.isValid(normalizedObjectId)
+    ? normalizedObjectId
+    : null
 }
 
 const buildCustomerVehiclePayload = (vehicleDetails: any) => {
@@ -293,9 +303,12 @@ export const createJobCard = asyncHandler(async (req: any, res: any) => {
 
     await ensureUserExists(createdBy, "created user")
 
-    const currentUserId = assignTo || createdBy
+    const assignedUserId = getValidOptionalObjectId(assignTo)
+    const currentUserId = assignedUserId || createdBy
 
-    await ensureUserExists(currentUserId, "assigned user")
+    if (assignedUserId) {
+      await ensureUserExists(assignedUserId, "assigned user")
+    }
 
     if (!vehicleDetails) {
       return res.status(400).json({

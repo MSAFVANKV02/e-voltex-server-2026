@@ -3,6 +3,7 @@ import { ComplaintStatus } from "./jobCardEnums.js"
 
 export interface IJobCardComplaint extends Document {
   jobCard: mongoose.Types.ObjectId
+  parts: mongoose.Types.ObjectId[]
   title: string
   description: string
   reportedBy: "CUSTOMER" | "TECHNICIAN" | "SYSTEM"
@@ -20,6 +21,15 @@ const JobCardComplaintSchema = new Schema<IJobCardComplaint>(
       ref: "JobCard",
       required: true,
       index: true,
+    },
+    parts: {
+      type: [
+        {
+          type: Schema.Types.ObjectId,
+          ref: "JobCardPart",
+        },
+      ],
+      default: [],
     },
 
     title: {

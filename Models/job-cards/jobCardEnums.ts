@@ -23,6 +23,8 @@ export enum JobCardPriority {
 
 export enum ComplaintStatus {
   OPEN = "OPEN",
+  PENDING = "PENDING",
+  HOLD = "HOLD",
   IN_PROGRESS = "IN_PROGRESS",
   RESOLVED = "RESOLVED",
   NOT_REPRODUCED = "NOT_REPRODUCED",

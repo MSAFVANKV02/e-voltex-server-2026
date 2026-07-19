@@ -151,8 +151,8 @@ export const updateUserController = asyncHandler(async (req: any, res: any) => {
       status,
       profileImage,
     } = req.body
-    console.log(req.body, "req.body")
-    console.log(req.file, "req.file")
+    // console.log(req.body, "req.body")
+    // console.log(req.file, "req.file")
 
     if (req.mobileFile?.isDeviceLocalUri) {
       return res.status(400).json({

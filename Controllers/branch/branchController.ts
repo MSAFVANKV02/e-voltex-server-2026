@@ -73,6 +73,7 @@ export const createBranch = asyncHandler(async (req: any, res: any) => {
 
     if (
       manager.role !== UserRole.ADMIN &&
+      manager.role !== UserRole.SUPER_ADMIN &&
       manager.subRole !== UserSubRole.BRANCH_MANAGER
     ) {
       throw new Error("Selected user is not a branch manager")
@@ -190,6 +191,7 @@ export const updateBranch = asyncHandler(async (req: any, res: any) => {
 
     if (
       manager.role !== UserRole.ADMIN &&
+      manager.role !== UserRole.SUPER_ADMIN &&
       manager.subRole !== UserSubRole.BRANCH_MANAGER
     ) {
       throw new Error("Selected user is not branch manager")
